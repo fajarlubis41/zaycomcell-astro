@@ -32,6 +32,9 @@ const ogImageURL = image ? new URL(image, siteOrigin).toString() : undefined;
 const modifiedDate = updatedDate ?? pubDate;
 const isHome = normalizedPath === "/";
 const showDefaultSchema = isHome && !Astro.slots.has("head");
+const isBlogActive = normalizedPath.startsWith("/blog/");
+const isNavActive = (href: string) =>
+  !href.includes("#") && normalizedPath.startsWith(href);
 
 const currentYear = new Date().getFullYear();
 
@@ -39,6 +42,7 @@ const navLinks = [
   { label: "Home", href: "/#home" },
   { label: "Services", href: "/#services" },
   { label: "Coding Projects", href: "/#projects" },
+  { label: "Cek Servis", href: "/cek-servis/" },
   { label: "Contact", href: "/#contact" },
 ];
 
@@ -173,16 +177,30 @@ const defaultSchema = {
 
         <!-- Menu Desktop -->
         <div class="hidden items-center gap-7 text-sm font-medium text-zinc-600 md:flex">
-          {navLinks.map((link) => (
-            <a href={link.href} class="transition-colors hover:text-zinc-950">
-              {link.label}
-            </a>
-          ))}
+          {navLinks.map((link) => {
+            const aktif = isNavActive(link.href);
+            return (
+              <a
+                href={link.href}
+                aria-current={aktif ? "page" : undefined}
+                class:list={[
+                  "transition-colors",
+                  aktif ? "font-semibold text-cyan-700" : "hover:text-zinc-950",
+                ]}
+              >
+                {link.label}
+              </a>
+            );
+          })}
           <a
             href="/blog/"
-            class="inline-flex items-center gap-1 transition-colors hover:text-cyan-700"
+            aria-current={isBlogActive ? "page" : undefined}
+            class:list={[
+              "transition-colors",
+              isBlogActive ? "font-semibold text-cyan-700" : "hover:text-cyan-700",
+            ]}
           >
-            Blog <span aria-hidden="true" class="text-xs">↗</span>
+            Blog
           </a>
           <a
             href="https://github.com/fajarlubis41"
@@ -224,19 +242,34 @@ const defaultSchema = {
         class="hidden border-t border-zinc-200 bg-white px-5 py-4 md:hidden"
       >
         <div class="flex flex-col gap-1 text-sm font-medium text-zinc-700">
-          {navLinks.map((link) => (
-            <a
-              href={link.href}
-              class="mobile-link rounded-lg px-3 py-2.5 transition hover:bg-zinc-100 hover:text-zinc-950"
-            >
-              {link.label}
-            </a>
-          ))}
+          {navLinks.map((link) => {
+            const aktif = isNavActive(link.href);
+            return (
+              <a
+                href={link.href}
+                aria-current={aktif ? "page" : undefined}
+                class:list={[
+                  "mobile-link rounded-lg px-3 py-2.5 transition",
+                  aktif
+                    ? "bg-cyan-50 font-semibold text-cyan-700"
+                    : "hover:bg-zinc-100 hover:text-zinc-950",
+                ]}
+              >
+                {link.label}
+              </a>
+            );
+          })}
           <a
             href="/blog/"
-            class="mobile-link rounded-lg px-3 py-2.5 transition hover:bg-zinc-100 hover:text-cyan-700"
+            aria-current={isBlogActive ? "page" : undefined}
+            class:list={[
+              "mobile-link rounded-lg px-3 py-2.5 transition",
+              isBlogActive
+                ? "bg-cyan-50 font-semibold text-cyan-700"
+                : "hover:bg-zinc-100 hover:text-cyan-700",
+            ]}
           >
-            Blog <span aria-hidden="true">↗</span>
+            Blog
           </a>
           <a
             href="https://github.com/fajarlubis41"
@@ -270,6 +303,7 @@ const defaultSchema = {
 
         <div class="flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm font-medium text-zinc-600">
           <a href="/about/" class="transition hover:text-cyan-700">Tentang</a>
+          <a href="/cek-servis/" class="transition hover:text-cyan-700">Cek Servis</a>
           <a href="/contact/" class="transition hover:text-cyan-700">Kontak</a>
           <a href="/privacy-policy/" class="transition hover:text-cyan-700">Kebijakan Privasi</a>
           <a href="/blog/" class="transition hover:text-cyan-700">Blog</a>

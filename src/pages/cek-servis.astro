@@ -1,0 +1,526 @@
+---
+// Pertahankan nama file & tag layout yang sudah berhasil di file kamu sebelumnya
+import Layout from "../layouts/BaseLayout.astro";
+---
+
+<Layout
+  title="Cek Status Servis & Garansi Digital | Zaycomcell"
+  description="Pantau progres pengerjaan servis HP dan laptop serta masa aktif garansi digital di Zaycomcell cukup menggunakan kode nota."
+>
+  <main class="mx-auto max-w-2xl px-4 pt-28 pb-20 sm:pt-32">
+    <p class="font-mono text-xs font-medium tracking-wider text-cyan-700 uppercase">
+      // Layanan Pelanggan
+    </p>
+    <h1 class="mt-2 text-3xl font-bold tracking-tight text-zinc-950">
+      Cek Status Servis & Garansi
+    </h1>
+    <p class="mt-2 text-sm leading-relaxed text-zinc-600">
+      Masukkan kode nota yang tertera di struk atau pesan WhatsApp dari
+      Zaycomcell untuk melihat progres pengerjaan dan masa berlaku garansi.
+    </p>
+
+    <form id="cek-form" class="mt-6 flex flex-col gap-3 sm:flex-row">
+      <input
+        id="kode-input"
+        type="text"
+        name="kode"
+        placeholder="Contoh: ZCM-2612-7A3K"
+        autocomplete="off"
+        spellcheck="false"
+        required
+        class="flex-1 rounded-xl border border-zinc-300 bg-white px-4 py-3 font-mono text-sm text-zinc-900 uppercase transition focus:border-cyan-700 focus:outline-none focus:ring-2 focus:ring-cyan-700/15"
+      />
+      <button
+        id="cek-btn"
+        type="submit"
+        class="cursor-pointer rounded-xl bg-zinc-950 px-6 py-3 text-sm font-medium text-white transition hover:bg-zinc-800 disabled:cursor-not-allowed disabled:opacity-60"
+      >
+        Cek Nota
+      </button>
+    </form>
+
+    <!-- Otomatis tampil hanya saat API_URL masih kosong (mode demo lokal) -->
+    <p id="demo-hint" class="mt-2.5 hidden text-xs text-zinc-500">
+      Kode uji coba (mode demo):{" "}
+      <button
+        type="button"
+        data-demo="ZCM-2612-7A3K"
+        class="cursor-pointer font-mono underline decoration-zinc-300 underline-offset-2 hover:text-cyan-700"
+      >
+        ZCM-2612-7A3K
+      </button>{" "}
+      ·{" "}
+      <button
+        type="button"
+        data-demo="ZCM-2612-4M9P"
+        class="cursor-pointer font-mono underline decoration-zinc-300 underline-offset-2 hover:text-cyan-700"
+      >
+        ZCM-2612-4M9P
+      </button>{" "}
+      ·{" "}
+      <button
+        type="button"
+        data-demo="ZCM-2610-9R2B"
+        class="cursor-pointer font-mono underline decoration-zinc-300 underline-offset-2 hover:text-cyan-700"
+      >
+        ZCM-2610-9R2B
+      </button>
+    </p>
+
+    <div
+      id="error-box"
+      role="alert"
+      class="mt-6 hidden rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+    ></div>
+
+    <section
+      id="hasil-box"
+      aria-live="polite"
+      class="mt-6 hidden rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm sm:p-6"
+    >
+      <div class="flex flex-wrap items-start justify-between gap-3 border-b border-zinc-100 pb-4">
+        <div>
+          <p class="font-mono text-xs text-zinc-500" id="res-kode"></p>
+          <h2
+            class="mt-1 text-xl font-semibold text-zinc-950"
+            id="res-perangkat"
+          ></h2>
+          <p class="mt-0.5 text-sm text-zinc-600" id="res-pemilik"></p>
+        </div>
+        <span
+          id="res-badge"
+          class="rounded-full px-3 py-1 text-xs font-medium"
+        ></span>
+      </div>
+
+      <!-- Progress Stepper -->
+      <div class="mt-5">
+        <p class="text-xs font-medium tracking-wide text-zinc-500 uppercase">
+          Progres Pengerjaan
+        </p>
+        <ol id="res-steps" class="mt-3 grid grid-cols-5 gap-1.5 text-center sm:gap-2"></ol>
+      </div>
+
+      <!-- Detail Servis -->
+      <dl class="mt-6 grid grid-cols-1 gap-4 rounded-xl border border-zinc-100 bg-zinc-50 p-4 text-sm sm:grid-cols-2">
+        <div>
+          <dt class="text-xs text-zinc-500">Keluhan Awal</dt>
+          <dd class="mt-0.5 font-medium text-zinc-900" id="res-keluhan"></dd>
+        </div>
+        <div>
+          <dt class="text-xs text-zinc-500">Tanggal Masuk</dt>
+          <dd class="mt-0.5 font-medium text-zinc-900" id="res-masuk"></dd>
+        </div>
+        <div class="sm:col-span-2">
+          <dt class="text-xs text-zinc-500">Catatan Teknisi</dt>
+          <dd class="mt-0.5 leading-relaxed text-zinc-800" id="res-catatan"></dd>
+        </div>
+      </dl>
+
+      <!-- Kartu Garansi Digital -->
+      <div id="garansi-box" class="mt-5 hidden rounded-xl border p-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <p class="text-sm font-semibold" id="garansi-judul"></p>
+          <span class="font-mono text-xs font-medium" id="garansi-sisa"></span>
+        </div>
+        <p class="mt-1 text-xs" id="garansi-detail"></p>
+        <p class="mt-2 text-xs text-zinc-600">
+          Garansi berlaku untuk kerusakan atau sparepart yang sama. Tidak berlaku
+          bila unit terkena cairan, benturan/jatuh, atau segel rusak.
+        </p>
+      </div>
+
+      <!-- Aksi -->
+      <div class="mt-6 flex flex-wrap gap-2.5">
+        <a
+          id="res-wa"
+          href="#"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center justify-center rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-emerald-700"
+        >
+          Tanya / Klaim via WhatsApp
+        </a>
+        <button
+          id="copy-link-btn"
+          type="button"
+          class="cursor-pointer inline-flex items-center justify-center rounded-xl border border-zinc-300 bg-white px-4 py-2.5 text-sm font-medium text-zinc-700 transition hover:bg-zinc-50"
+        >
+          Salin Link Nota
+        </button>
+        <a
+          href="/contact/"
+          class="inline-flex items-center justify-center rounded-xl border border-zinc-200 px-4 py-2.5 text-sm font-medium text-zinc-600 transition hover:bg-zinc-50 hover:text-zinc-900"
+        >
+          Info Kontak
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    interface ServisData {
+      kode_nota: string;
+      nama_inisial: string;
+      perangkat: string;
+      keluhan: string;
+      status: string;
+      catatan_teknisi: string;
+      tanggal_masuk: string;
+      tanggal_ambil: string;
+      garansi_hari: number;
+    }
+
+    interface ApiResponse {
+      ok: boolean;
+      data?: ServisData;
+      message?: string;
+    }
+
+    // Tempel URL Web App Google Apps Script (/exec) kamu di sini.
+    // Jika dikosongkan (""), halaman otomatis memakai DATA_DEMO.
+    const API_URL: string = "";
+
+    // Ganti dengan nomor WhatsApp Zaycomcell (format internasional tanpa +)
+    const WA_NUMBER: string = "6281234567890";
+
+    const TAHAP: string[] = [
+      "Diterima",
+      "Pengecekan",
+      "Perbaikan",
+      "Selesai",
+      "Sudah Diambil",
+    ];
+
+    const STATUS_INDEX: Record<string, number> = {
+      diterima: 0,
+      pengecekan: 1,
+      "tunggu sparepart": 2,
+      perbaikan: 2,
+      "proses perbaikan": 2,
+      selesai: 3,
+      "siap diambil": 3,
+      "sudah diambil": 4,
+    };
+
+    const DATA_DEMO: Record<string, ServisData> = {
+      "ZCM-2612-7A3K": {
+        kode_nota: "ZCM-2612-7A3K",
+        nama_inisial: "Rizky P.",
+        perangkat: "Axioo MyBook 14E",
+        keluhan: "Nyala sampai logo lalu langsung mati",
+        status: "Proses Perbaikan",
+        catatan_teknisi:
+          "Sedang proses penggantian keyboard dan pengujian ulang.",
+        tanggal_masuk: "2026-12-19",
+        tanggal_ambil: "",
+        garansi_hari: 30,
+      },
+      "ZCM-2612-4M9P": {
+        kode_nota: "ZCM-2612-4M9P",
+        nama_inisial: "Dina A.",
+        perangkat: "RedmiBook 15",
+        keluhan: "Layar bergaris, ganti LCD baru",
+        status: "Sudah Diambil",
+        catatan_teknisi: "Unit normal, sudah lolos tes warna dan kecerahan.",
+        tanggal_masuk: "2026-12-08",
+        tanggal_ambil: "2026-12-10",
+        garansi_hari: 30,
+      },
+      "ZCM-2610-9R2B": {
+        kode_nota: "ZCM-2610-9R2B",
+        nama_inisial: "Hendra W.",
+        perangkat: "Samsung Galaxy A52",
+        keluhan: "Ganti konektor charger",
+        status: "Sudah Diambil",
+        catatan_teknisi: "Pengisian daya kembali normal.",
+        tanggal_masuk: "2026-10-01",
+        tanggal_ambil: "2026-10-03",
+        garansi_hari: 30,
+      },
+    };
+
+    const form = document.getElementById("cek-form") as HTMLFormElement | null;
+    const input = document.getElementById(
+      "kode-input"
+    ) as HTMLInputElement | null;
+    const btn = document.getElementById("cek-btn") as HTMLButtonElement | null;
+    const demoHint = document.getElementById("demo-hint");
+    const errorBox = document.getElementById("error-box");
+    const hasilBox = document.getElementById("hasil-box");
+    const copyBtn = document.getElementById(
+      "copy-link-btn"
+    ) as HTMLButtonElement | null;
+
+    if (!API_URL && demoHint) {
+      demoHint.classList.remove("hidden");
+    }
+
+    function setText(id: string, value: string): void {
+      const el = document.getElementById(id);
+      if (el) el.textContent = value;
+    }
+
+    function parseIsoDate(raw: string): Date | null {
+      const value = String(raw || "").trim();
+      if (!value) return null;
+
+      const datePart = value.split("T")[0];
+      if (!datePart) return null;
+
+      const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(datePart);
+      if (match && match[1] && match[2] && match[3]) {
+        const year = Number(match[1]);
+        const month = Number(match[2]) - 1;
+        const day = Number(match[3]);
+        const parsed = new Date(year, month, day);
+        return Number.isNaN(parsed.getTime()) ? null : parsed;
+      }
+
+      const fallback = new Date(value);
+      return Number.isNaN(fallback.getTime()) ? null : fallback;
+    }
+
+    function formatTanggal(raw: string): string {
+      if (!raw) return "-";
+      const tgl = parseIsoDate(raw);
+      if (!tgl) return raw;
+      return tgl.toLocaleDateString("id-ID", {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+      });
+    }
+
+    function getBadgeClass(normalizedStatus: string): string {
+      if (
+        normalizedStatus === "selesai" ||
+        normalizedStatus === "siap diambil" ||
+        normalizedStatus === "sudah diambil"
+      ) {
+        return "rounded-full bg-emerald-100 px-3 py-1 text-xs font-medium text-emerald-800";
+      }
+      if (normalizedStatus === "dibatalkan" || normalizedStatus === "batal") {
+        return "rounded-full bg-zinc-200 px-3 py-1 text-xs font-medium text-zinc-700";
+      }
+      return "rounded-full bg-amber-100 px-3 py-1 text-xs font-medium text-amber-800";
+    }
+
+    function tampilError(pesan: string): void {
+      hasilBox?.classList.add("hidden");
+      if (errorBox) {
+        errorBox.textContent = pesan;
+        errorBox.classList.remove("hidden");
+      }
+    }
+
+    function renderStepper(statusText: string): void {
+      const stepsEl = document.getElementById("res-steps");
+      if (!stepsEl) return;
+
+      stepsEl.replaceChildren();
+      const normalized = statusText.trim().toLowerCase();
+      const cancelled = normalized === "dibatalkan" || normalized === "batal";
+      const activeIdx = cancelled ? -1 : (STATUS_INDEX[normalized] ?? 0);
+
+      TAHAP.forEach((label, idx) => {
+        const li = document.createElement("li");
+        const selesai = idx <= activeIdx;
+
+        const bar = document.createElement("div");
+        bar.className = selesai
+          ? "h-2 w-full rounded-full bg-emerald-600"
+          : "h-2 w-full rounded-full bg-zinc-200";
+
+        const txt = document.createElement("span");
+        txt.className = selesai
+          ? "mt-1.5 block text-[10px] leading-tight font-medium text-zinc-900 sm:text-[11px]"
+          : "mt-1.5 block text-[10px] leading-tight text-zinc-400 sm:text-[11px]";
+        txt.textContent = label;
+
+        li.appendChild(bar);
+        li.appendChild(txt);
+        stepsEl.appendChild(li);
+      });
+    }
+
+    function renderGaransi(item: ServisData): void {
+      const gBox = document.getElementById("garansi-box");
+      if (!gBox) return;
+
+      const normalized = item.status.trim().toLowerCase();
+      const garansiHari = Number(item.garansi_hari || 0);
+      const ambil = parseIsoDate(item.tanggal_ambil);
+
+      if (normalized !== "sudah diambil" || !ambil || garansiHari <= 0) {
+        gBox.classList.add("hidden");
+        return;
+      }
+
+      const akhir = new Date(ambil.getTime());
+      akhir.setDate(akhir.getDate() + garansiHari);
+
+      const hariIni = new Date();
+      hariIni.setHours(0, 0, 0, 0);
+      const sisaHari = Math.round(
+        (akhir.getTime() - hariIni.getTime()) / 86400000
+      );
+
+      const aktif = sisaHari >= 0;
+      gBox.className = aktif
+        ? "mt-5 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-emerald-900"
+        : "mt-5 rounded-xl border border-zinc-200 bg-zinc-100 p-4 text-zinc-700";
+
+      setText(
+        "garansi-judul",
+        aktif ? "Garansi Digital Aktif" : "Masa Garansi Telah Berakhir"
+      );
+      setText(
+        "garansi-sisa",
+        aktif ? `Sisa ${sisaHari} hari` : "Kedaluwarsa"
+      );
+      setText(
+        "garansi-detail",
+        `Diambil ${formatTanggal(item.tanggal_ambil)} · Berlaku ${garansiHari} hari ` +
+          `sampai ${akhir.toLocaleDateString("id-ID", {
+            day: "numeric",
+            month: "long",
+            year: "numeric",
+          })}.`
+      );
+      gBox.classList.remove("hidden");
+    }
+
+    function renderHasil(item: ServisData): void {
+      errorBox?.classList.add("hidden");
+      const statusText = (item.status || "Diterima").trim();
+      const normalizedStatus = statusText.toLowerCase();
+
+      setText("res-kode", item.kode_nota);
+      setText("res-perangkat", item.perangkat || "-");
+
+      const pemilikEl = document.getElementById("res-pemilik");
+      if (pemilikEl) {
+        if (item.nama_inisial && item.nama_inisial.trim()) {
+          pemilikEl.textContent = `Atas nama: ${item.nama_inisial.trim()}`;
+          pemilikEl.classList.remove("hidden");
+        } else {
+          pemilikEl.textContent = "";
+          pemilikEl.classList.add("hidden");
+        }
+      }
+
+      setText("res-keluhan", item.keluhan || "-");
+      setText("res-masuk", formatTanggal(item.tanggal_masuk));
+      setText(
+        "res-catatan",
+        item.catatan_teknisi || "Belum ada catatan tambahan."
+      );
+
+      const badge = document.getElementById("res-badge");
+      if (badge) {
+        badge.textContent = statusText;
+        badge.className = getBadgeClass(normalizedStatus);
+      }
+
+      renderStepper(statusText);
+      renderGaransi(item);
+
+      const waLink = document.getElementById(
+        "res-wa"
+      ) as HTMLAnchorElement | null;
+      if (waLink) {
+        const pesanWa = `Halo Zaycomcell, saya ingin menanyakan nota servis ${item.kode_nota} (${item.perangkat}).`;
+        waLink.href = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(pesanWa)}`;
+      }
+
+      hasilBox?.classList.remove("hidden");
+    }
+
+    async function cariNota(rawKode: string): Promise<void> {
+      const kode = rawKode.trim().toUpperCase();
+      if (!kode) return;
+
+      errorBox?.classList.add("hidden");
+
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "Mencari...";
+      }
+
+      try {
+        let data: ApiResponse;
+
+        if (!API_URL) {
+          const demo = DATA_DEMO[kode];
+          data = demo ? { ok: true, data: demo } : { ok: false };
+        } else {
+          const separator = API_URL.includes("?") ? "&" : "?";
+          const res = await fetch(
+            `${API_URL}${separator}kode=${encodeURIComponent(kode)}`
+          );
+          if (!res.ok) {
+            throw new Error(`HTTP ${res.status}`);
+          }
+          data = (await res.json()) as ApiResponse;
+        }
+
+        if (!data.ok || !data.data) {
+          tampilError(
+            `Kode nota "${kode}" tidak ditemukan. Periksa kembali penulisan kode atau hubungi Zaycomcell lewat WhatsApp.`
+          );
+          return;
+        }
+
+        renderHasil(data.data);
+
+        const url = new URL(window.location.href);
+        url.searchParams.set("kode", kode);
+        window.history.replaceState({}, "", url.toString());
+      } catch {
+        tampilError("Gagal memuat data servis. Coba ulangi beberapa saat lagi.");
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = "Cek Nota";
+        }
+      }
+    }
+
+    form?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (input) cariNota(input.value);
+    });
+
+    document
+      .querySelectorAll<HTMLButtonElement>("[data-demo]")
+      .forEach((el) => {
+        el.addEventListener("click", () => {
+          const kode = el.getAttribute("data-demo");
+          if (kode && input) {
+            input.value = kode;
+            cariNota(kode);
+          }
+        });
+      });
+
+    copyBtn?.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(window.location.href);
+        copyBtn.textContent = "Link Tersalin!";
+      } catch {
+        copyBtn.textContent = "Gagal Menyalin";
+      }
+      window.setTimeout(() => {
+        if (copyBtn) copyBtn.textContent = "Salin Link Nota";
+      }, 2000);
+    });
+
+    // Otomatis cari bila dibuka dari link ?kode=ZCM-...
+    const kodeUrl = new URLSearchParams(window.location.search).get("kode");
+    if (kodeUrl && input) {
+      input.value = kodeUrl.trim().toUpperCase();
+      cariNota(kodeUrl);
+    }
+  </script>
+</Layout>

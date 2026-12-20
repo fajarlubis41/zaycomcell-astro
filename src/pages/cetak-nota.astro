@@ -1,0 +1,971 @@
+---
+// Halaman internal cetak / simpan PDF nota servis Zaycomcell
+// Tidak memakai Layout web agar navbar & footer tidak ikut tercetak
+---
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Cetak Nota Servis | Zaycomcell</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        background: #f4f4f5;
+        color: #18181b;
+      }
+
+      .app {
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 20px 16px 40px;
+        display: grid;
+        grid-template-columns: 360px 1fr;
+        gap: 20px;
+        align-items: start;
+      }
+
+      @media (max-width: 900px) {
+        .app {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .panel {
+        background: #ffffff;
+        border: 1px solid #e4e4e7;
+        border-radius: 14px;
+        padding: 18px;
+      }
+
+      .panel h1 {
+        margin: 0 0 4px;
+        font-size: 18px;
+      }
+
+      .sub {
+        margin: 0 0 14px;
+        font-size: 12px;
+        color: #71717a;
+      }
+
+      .field {
+        margin-bottom: 11px;
+      }
+
+      .field label {
+        display: block;
+        font-size: 12px;
+        font-weight: 600;
+        color: #3f3f46;
+        margin-bottom: 4px;
+      }
+
+      .field input,
+      .field select,
+      .field textarea {
+        width: 100%;
+        padding: 8px 10px;
+        border: 1px solid #d4d4d8;
+        border-radius: 8px;
+        font-size: 13px;
+        font-family: inherit;
+        color: #18181b;
+        background: #ffffff;
+      }
+
+      .field textarea {
+        resize: vertical;
+        min-height: 54px;
+      }
+
+      .row2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+
+      .kode-row {
+        display: flex;
+        gap: 6px;
+      }
+
+      .btn {
+        border: 1px solid #d4d4d8;
+        background: #ffffff;
+        color: #18181b;
+        border-radius: 8px;
+        padding: 8px 11px;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+
+      .btn:hover:not(:disabled) {
+        background: #f4f4f5;
+      }
+
+      .btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+
+      .btn-primary {
+        background: #09090b;
+        color: #ffffff;
+        border-color: #09090b;
+      }
+
+      .btn-primary:hover:not(:disabled) {
+        background: #27272a;
+      }
+
+      .btn-cyan {
+        background: #0e7490;
+        color: #ffffff;
+        border-color: #0e7490;
+      }
+
+      .btn-cyan:hover:not(:disabled) {
+        background: #155e75;
+      }
+
+      .btn-wa {
+        background: #059669;
+        color: #ffffff;
+        border-color: #059669;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .btn-wa:hover {
+        background: #047857;
+      }
+
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 14px;
+      }
+
+      .info-msg {
+        margin-top: 8px;
+        font-size: 12px;
+        color: #0e7490;
+        min-height: 16px;
+      }
+
+      .info-msg.error {
+        color: #b91c1c;
+      }
+
+      .local-test {
+        margin-top: 10px;
+        font-size: 11px;
+        color: #52525b;
+      }
+
+      .local-test a {
+        color: #0e7490;
+      }
+
+      /* Kertas Nota */
+      .nota-wrap {
+        display: flex;
+        justify-content: center;
+      }
+
+      .nota {
+        width: 100%;
+        max-width: 560px;
+        background: #ffffff;
+        border: 1px solid #d4d4d8;
+        border-radius: 12px;
+        padding: 24px;
+      }
+
+      .nota-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 12px;
+        border-bottom: 2px solid #09090b;
+        padding-bottom: 12px;
+      }
+
+      .brand {
+        font-size: 22px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+      }
+
+      .brand span {
+        color: #0e7490;
+      }
+
+      .brand-sub {
+        font-size: 11px;
+        color: #52525b;
+        margin-top: 2px;
+        line-height: 1.4;
+      }
+
+      .nota-meta {
+        text-align: right;
+      }
+
+      .nota-jenis {
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: #0e7490;
+      }
+
+      .nota-kode {
+        margin-top: 3px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 15px;
+        font-weight: 700;
+      }
+
+      .nota-badge {
+        display: inline-block;
+        margin-top: 4px;
+        padding: 2px 8px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 600;
+        background: #f4f4f5;
+        border: 1px solid #d4d4d8;
+      }
+
+      .nota-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 14px;
+        font-size: 13px;
+      }
+
+      .nota-table td {
+        padding: 7px 4px;
+        border-bottom: 1px dashed #e4e4e7;
+        vertical-align: top;
+      }
+
+      .nota-table td.lbl {
+        width: 135px;
+        color: #52525b;
+        font-size: 12px;
+      }
+
+      .nota-table td.val {
+        font-weight: 500;
+        white-space: pre-wrap;
+      }
+
+      .biaya-box {
+        margin-top: 14px;
+        border: 1px solid #e4e4e7;
+        background: #fafafa;
+        border-radius: 8px;
+        padding: 10px 12px;
+        font-size: 12.5px;
+      }
+
+      .biaya-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 2px 0;
+      }
+
+      .biaya-total {
+        font-weight: 700;
+        border-top: 1px solid #d4d4d8;
+        margin-top: 5px;
+        padding-top: 5px;
+      }
+
+      .garansi-strip {
+        margin-top: 12px;
+        padding: 8px 10px;
+        border-radius: 8px;
+        border: 1px solid #a7f3d0;
+        background: #ecfdf5;
+        color: #065f46;
+        font-size: 12px;
+      }
+
+      .nota-foot {
+        margin-top: 16px;
+        padding-top: 12px;
+        border-top: 1px solid #e4e4e7;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 14px;
+      }
+
+      .snk {
+        font-size: 10.5px;
+        line-height: 1.5;
+        color: #52525b;
+      }
+
+      .snk strong {
+        color: #18181b;
+      }
+
+      .snk .cek-url {
+        margin-top: 5px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 10px;
+        color: #0e7490;
+        word-break: break-all;
+      }
+
+      .qr-box {
+        text-align: center;
+        flex-shrink: 0;
+      }
+
+      .qr-box img {
+        width: 96px;
+        height: 96px;
+        border: 1px solid #e4e4e7;
+        border-radius: 6px;
+        display: block;
+      }
+
+      .qr-box span {
+        display: block;
+        margin-top: 3px;
+        font-size: 9.5px;
+        color: #52525b;
+      }
+
+      @page {
+        size: A5 portrait;
+        margin: 8mm;
+      }
+
+      @media print {
+        body {
+          background: #ffffff;
+        }
+        .app {
+          display: block;
+          padding: 0;
+          max-width: none;
+        }
+        .no-print {
+          display: none !important;
+        }
+        .nota {
+          max-width: none;
+          border: none;
+          border-radius: 0;
+          padding: 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <!-- PANEL INPUT (hilang otomatis saat cetak/PDF) -->
+      <aside class="panel no-print">
+        <h1>Buat Nota Servis</h1>
+        <p class="sub">
+          Klik <strong>Simpan ke Sheet</strong> agar data masuk ke Google Sheet, lalu <strong>Cetak / Simpan PDF</strong> atau <strong>Kirim WA</strong>.
+        </p>
+
+        <div class="field">
+          <label for="in-kode">Kode Nota</label>
+          <div class="kode-row">
+            <input id="in-kode" type="text" placeholder="ZCM-2612-K8M2" />
+            <button id="btn-gen-kode" type="button" class="btn">Acak</button>
+            <button id="btn-fetch" type="button" class="btn">Ambil</button>
+          </div>
+        </div>
+
+        <div class="row2">
+          <div class="field">
+            <label for="in-jenis">Jenis Nota</label>
+            <select id="in-jenis">
+              <option value="Tanda Terima Servis">Tanda Terima</option>
+              <option value="Nota Selesai & Garansi">Selesai & Garansi</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="in-status">Status</label>
+            <select id="in-status">
+              <option value="Diterima">Diterima</option>
+              <option value="Pengecekan">Pengecekan</option>
+              <option value="Tunggu Sparepart">Tunggu Sparepart</option>
+              <option value="Proses Perbaikan">Proses Perbaikan</option>
+              <option value="Selesai">Selesai</option>
+              <option value="Sudah Diambil">Sudah Diambil</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row2">
+          <div class="field">
+            <label for="in-nama">Nama Pelanggan</label>
+            <input id="in-nama" type="text" placeholder="Misal: Ananda" />
+          </div>
+          <div class="field">
+            <label for="in-hp">No. WA Pelanggan</label>
+            <input id="in-hp" type="text" placeholder="0812..." />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="in-perangkat">Perangkat (Merek & Tipe)</label>
+          <input id="in-perangkat" type="text" placeholder="Axioo MyBook 14E" />
+        </div>
+
+        <div class="field">
+          <label for="in-keluhan">Keluhan Awal</label>
+          <textarea id="in-keluhan" placeholder="Nyala sampai logo lalu langsung mati"></textarea>
+        </div>
+
+        <div class="field">
+          <label for="in-catatan">Catatan Teknisi / Tindakan</label>
+          <textarea id="in-catatan" placeholder="Opsional: hasil cek / sparepart diganti"></textarea>
+        </div>
+
+        <div class="row2">
+          <div class="field">
+            <label for="in-tgl-masuk">Tanggal Masuk</label>
+            <input id="in-tgl-masuk" type="date" />
+          </div>
+          <div class="field">
+            <label for="in-tgl-ambil">Tanggal Ambil</label>
+            <input id="in-tgl-ambil" type="date" />
+          </div>
+        </div>
+
+        <div class="row2">
+          <div class="field">
+            <label for="in-garansi">Garansi (Hari)</label>
+            <input id="in-garansi" type="number" min="0" value="30" />
+          </div>
+          <div class="field">
+            <label for="in-biaya">Biaya / Estimasi (Rp)</label>
+            <input id="in-biaya" type="number" min="0" placeholder="0 = belum ditentukan" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="in-dp">DP / Panjar (Rp)</label>
+          <input id="in-dp" type="number" min="0" placeholder="0" />
+        </div>
+
+        <div class="field">
+          <label for="in-pin">PIN Admin (untuk simpan ke Sheet)</label>
+          <input id="in-pin" type="password" placeholder="Masukkan PIN Apps Script" autocomplete="off" />
+        </div>
+
+        <div class="actions">
+          <button id="btn-save-sheet" type="button" class="btn btn-cyan">
+            Simpan ke Sheet
+          </button>
+          <button id="btn-print" type="button" class="btn btn-primary">
+            Cetak / Simpan PDF
+          </button>
+          <button id="btn-copy-wa" type="button" class="btn">
+            Salin Teks WA
+          </button>
+          <a id="btn-open-wa" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-wa">
+            Kirim WA
+          </a>
+        </div>
+
+        <div id="info-msg" class="info-msg"></div>
+        <p class="local-test">
+          Uji lokal: <a id="local-cek-link" href="/cek-servis/">Buka /cek-servis/</a>
+        </p>
+      </aside>
+
+      <!-- PREVIEW NOTA (yang tercetak / jadi PDF) -->
+      <main class="nota-wrap">
+        <article class="nota">
+          <header class="nota-head">
+            <div>
+              <div class="brand">Zaycom<span>cell.</span></div>
+              <div class="brand-sub">
+                Servis HP & Laptop · zaycomcell.com<br />
+                WhatsApp: <span id="pv-wa-toko"></span>
+              </div>
+            </div>
+            <div class="nota-meta">
+              <div class="nota-jenis" id="pv-jenis">Tanda Terima Servis</div>
+              <div class="nota-kode" id="pv-kode">ZCM-2612-XXXX</div>
+              <div class="nota-badge" id="pv-status">Diterima</div>
+            </div>
+          </header>
+
+          <table class="nota-table">
+            <tbody>
+              <tr>
+                <td class="lbl">Nama Pelanggan</td>
+                <td class="val" id="pv-nama">-</td>
+              </tr>
+              <tr>
+                <td class="lbl">Perangkat</td>
+                <td class="val" id="pv-perangkat">-</td>
+              </tr>
+              <tr>
+                <td class="lbl">Keluhan Awal</td>
+                <td class="val" id="pv-keluhan">-</td>
+              </tr>
+              <tr>
+                <td class="lbl">Tanggal Masuk</td>
+                <td class="val" id="pv-tgl-masuk">-</td>
+              </tr>
+              <tr id="row-tgl-ambil" style="display: none;">
+                <td class="lbl">Tanggal Ambil</td>
+                <td class="val" id="pv-tgl-ambil">-</td>
+              </tr>
+              <tr id="row-catatan" style="display: none;">
+                <td class="lbl">Catatan Teknisi</td>
+                <td class="val" id="pv-catatan">-</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div id="pv-biaya-box" class="biaya-box" style="display: none;">
+            <div class="biaya-row">
+              <span>Biaya / Estimasi</span>
+              <span id="pv-biaya">Rp 0</span>
+            </div>
+            <div id="row-dp" class="biaya-row" style="display: none;">
+              <span>DP / Panjar</span>
+              <span id="pv-dp">Rp 0</span>
+            </div>
+            <div id="row-sisa" class="biaya-row biaya-total" style="display: none;">
+              <span>Sisa Pembayaran</span>
+              <span id="pv-sisa">Rp 0</span>
+            </div>
+          </div>
+
+          <div id="pv-garansi-box" class="garansi-strip" style="display: none;"></div>
+
+          <footer class="nota-foot">
+            <div class="snk">
+              <strong>Ketentuan singkat:</strong><br />
+              • Simpan nota/kode ini untuk pengambilan unit & cek garansi.<br />
+              • Garansi berlaku untuk kerusakan/sparepart yang sama.<br />
+              • Tidak berlaku jika terkena cairan, jatuh, atau segel rusak.
+              <div class="cek-url" id="pv-url"></div>
+            </div>
+            <div class="qr-box">
+              <img id="pv-qr" alt="QR Code cek status servis" />
+              <span>Scan cek status</span>
+            </div>
+          </footer>
+        </article>
+      </main>
+    </div>
+
+    <script>
+      import QRCode from "qrcode";
+
+      interface ServisData {
+        kode_nota: string;
+        nama_inisial: string;
+        perangkat: string;
+        keluhan: string;
+        status: string;
+        catatan_teknisi: string;
+        tanggal_masuk: string;
+        tanggal_ambil: string;
+        garansi_hari: number;
+      }
+
+      interface ApiResponse {
+        ok: boolean;
+        data?: ServisData;
+      }
+
+      interface SaveResponse {
+        ok: boolean;
+        action?: string;
+        row?: number;
+        kode_nota?: string;
+        message?: string;
+      }
+
+      const API_URL: string = "https://script.google.com/macros/s/AKfycbwCHWDGTpWrrmf4BaoFJ77g4cOaOFa2qvYV6xjgu3Rusl7vgM58TJftExI413EP1MhN/exec";
+      const WA_TOKO: string = "0895-2150-0421";
+      const SITE_URL: string = "https://zaycomcell.com";
+
+      const inKode = document.getElementById("in-kode") as HTMLInputElement | null;
+      const inJenis = document.getElementById("in-jenis") as HTMLSelectElement | null;
+      const inStatus = document.getElementById("in-status") as HTMLSelectElement | null;
+      const inNama = document.getElementById("in-nama") as HTMLInputElement | null;
+      const inHp = document.getElementById("in-hp") as HTMLInputElement | null;
+      const inPerangkat = document.getElementById("in-perangkat") as HTMLInputElement | null;
+      const inKeluhan = document.getElementById("in-keluhan") as HTMLTextAreaElement | null;
+      const inCatatan = document.getElementById("in-catatan") as HTMLTextAreaElement | null;
+      const inTglMasuk = document.getElementById("in-tgl-masuk") as HTMLInputElement | null;
+      const inTglAmbil = document.getElementById("in-tgl-ambil") as HTMLInputElement | null;
+      const inGaransi = document.getElementById("in-garansi") as HTMLInputElement | null;
+      const inBiaya = document.getElementById("in-biaya") as HTMLInputElement | null;
+      const inDp = document.getElementById("in-dp") as HTMLInputElement | null;
+      const inPin = document.getElementById("in-pin") as HTMLInputElement | null;
+      const saveBtn = document.getElementById("btn-save-sheet") as HTMLButtonElement | null;
+      const infoMsg = document.getElementById("info-msg");
+
+      let qrSeq = 0;
+
+      function setMsg(text: string, isError = false): void {
+        if (!infoMsg) return;
+        infoMsg.textContent = text;
+        infoMsg.className = isError ? "info-msg error" : "info-msg";
+      }
+
+      function setText(id: string, text: string): void {
+        const el = document.getElementById(id);
+        if (el) el.textContent = text;
+      }
+
+      function todayIso(): string {
+        const now = new Date();
+        const y = now.getFullYear();
+        const m = String(now.getMonth() + 1).padStart(2, "0");
+        const d = String(now.getDate()).padStart(2, "0");
+        return `${y}-${m}-${d}`;
+      }
+
+      function parseIsoDate(raw: string): Date | null {
+        const part = raw.trim().split("T")[0] ?? "";
+        const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(part);
+        if (!m || !m[1] || !m[2] || !m[3]) return null;
+        const dt = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+        return Number.isNaN(dt.getTime()) ? null : dt;
+      }
+
+      function formatTanggal(raw: string): string {
+        const dt = parseIsoDate(raw);
+        if (!dt) return raw || "-";
+        return dt.toLocaleDateString("id-ID", {
+          day: "numeric",
+          month: "long",
+          year: "numeric",
+        });
+      }
+
+      function formatRupiah(n: number): string {
+        return "Rp " + Math.max(0, Math.round(n)).toLocaleString("id-ID");
+      }
+
+      function normalisasiWa(raw: string): string {
+        const digit = raw.replace(/[^0-9]/g, "");
+        if (!digit) return "";
+        return digit.startsWith("0") ? "62" + digit.slice(1) : digit;
+      }
+
+      function acakKode(): string {
+        const now = new Date();
+        const yy = String(now.getFullYear()).slice(-2);
+        const mm = String(now.getMonth() + 1).padStart(2, "0");
+        const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+        let tail = "";
+        for (let i = 0; i < 4; i++) {
+          tail += chars.charAt(Math.floor(Math.random() * chars.length));
+        }
+        return `ZCM-${yy}${mm}-${tail}`;
+      }
+
+      function buildWaText(): string {
+        const kode = (inKode?.value || "").trim().toUpperCase();
+        const nama = (inNama?.value || "").trim() || "Kak";
+        const perangkat = (inPerangkat?.value || "").trim() || "-";
+        const keluhan = (inKeluhan?.value || "").trim() || "-";
+        const status = inStatus?.value || "Diterima";
+        const tglMasuk = inTglMasuk?.value ? formatTanggal(inTglMasuk.value) : "-";
+        const cekUrl = `${SITE_URL}/cek-servis/?kode=${encodeURIComponent(kode)}`;
+
+        return [
+          `Halo ${nama}, ini nota servis Zaycomcell Anda:`,
+          "",
+          `Kode Nota: ${kode}`,
+          `Perangkat: ${perangkat}`,
+          `Keluhan: ${keluhan}`,
+          `Status: ${status}`,
+          `Tgl Masuk: ${tglMasuk}`,
+          "",
+          "Cek progres & garansi digital di:",
+          cekUrl,
+          "",
+          "Terima kasih — Zaycomcell",
+        ].join("\n");
+      }
+
+      async function updateQr(cekUrl: string): Promise<void> {
+        const img = document.getElementById("pv-qr") as HTMLImageElement | null;
+        if (!img) return;
+        const seq = ++qrSeq;
+        try {
+          const dataUrl = await QRCode.toDataURL(cekUrl, { width: 240, margin: 1 });
+          if (seq === qrSeq) {
+            img.src = dataUrl;
+          }
+        } catch {
+          if (seq === qrSeq) {
+            img.removeAttribute("src");
+          }
+        }
+      }
+
+      function render(): void {
+        const kode = (inKode?.value || "").trim().toUpperCase() || "ZCM-2612-XXXX";
+        const cekUrl = `${SITE_URL}/cek-servis/?kode=${encodeURIComponent(kode)}`;
+
+        setText("pv-wa-toko", WA_TOKO);
+        setText("pv-jenis", inJenis?.value || "Tanda Terima Servis");
+        setText("pv-kode", kode);
+        setText("pv-status", inStatus?.value || "Diterima");
+        setText("pv-nama", (inNama?.value || "").trim() || "-");
+        setText("pv-perangkat", (inPerangkat?.value || "").trim() || "-");
+        setText("pv-keluhan", (inKeluhan?.value || "").trim() || "-");
+        setText("pv-tgl-masuk", inTglMasuk?.value ? formatTanggal(inTglMasuk.value) : "-");
+        setText("pv-url", cekUrl);
+
+        const rowAmbil = document.getElementById("row-tgl-ambil");
+        if (rowAmbil) {
+          const adaAmbil = Boolean(inTglAmbil?.value);
+          rowAmbil.style.display = adaAmbil ? "" : "none";
+          setText("pv-tgl-ambil", adaAmbil ? formatTanggal(inTglAmbil?.value ?? "") : "-");
+        }
+
+        const rowCatatan = document.getElementById("row-catatan");
+        const catatan = (inCatatan?.value || "").trim();
+        if (rowCatatan) {
+          rowCatatan.style.display = catatan ? "" : "none";
+          setText("pv-catatan", catatan);
+        }
+
+        const biaya = Number(inBiaya?.value || 0);
+        const dp = Number(inDp?.value || 0);
+        const biayaBox = document.getElementById("pv-biaya-box");
+        const rowDp = document.getElementById("row-dp");
+        const rowSisa = document.getElementById("row-sisa");
+        if (biayaBox) {
+          biayaBox.style.display = biaya > 0 || dp > 0 ? "block" : "none";
+          setText("pv-biaya", formatRupiah(biaya));
+          if (rowDp) rowDp.style.display = dp > 0 ? "flex" : "none";
+          setText("pv-dp", formatRupiah(dp));
+          if (rowSisa) rowSisa.style.display = biaya > 0 && dp > 0 ? "flex" : "none";
+          setText("pv-sisa", formatRupiah(Math.max(0, biaya - dp)));
+        }
+
+        const garansiHari = Number(inGaransi?.value || 0);
+        const garansiBox = document.getElementById("pv-garansi-box");
+        const dtAmbil = inTglAmbil?.value ? parseIsoDate(inTglAmbil.value) : null;
+        if (garansiBox) {
+          if (dtAmbil && garansiHari > 0) {
+            const akhir = new Date(dtAmbil.getTime());
+            akhir.setDate(akhir.getDate() + garansiHari);
+            const tglAkhir = akhir.toLocaleDateString("id-ID", {
+              day: "numeric",
+              month: "long",
+              year: "numeric",
+            });
+            garansiBox.style.display = "block";
+            garansiBox.textContent = `Garansi Servis: ${garansiHari} hari (berlaku sampai ${tglAkhir}).`;
+          } else if (garansiHari > 0 && inJenis?.value === "Nota Selesai & Garansi") {
+            garansiBox.style.display = "block";
+            garansiBox.textContent = `Garansi Servis: ${garansiHari} hari sejak tanggal pengambilan.`;
+          } else {
+            garansiBox.style.display = "none";
+          }
+        }
+
+        const waBtn = document.getElementById("btn-open-wa") as HTMLAnchorElement | null;
+        if (waBtn) {
+          const waNum = normalisasiWa(inHp?.value || "");
+          const teks = encodeURIComponent(buildWaText());
+          waBtn.href = waNum ? `https://wa.me/${waNum}?text=${teks}` : `https://wa.me/?text=${teks}`;
+        }
+
+        const localLink = document.getElementById("local-cek-link") as HTMLAnchorElement | null;
+        if (localLink) {
+          localLink.href = `/cek-servis/?kode=${encodeURIComponent(kode)}`;
+          localLink.textContent = `/cek-servis/?kode=${kode}`;
+        }
+
+        void updateQr(cekUrl);
+      }
+
+      async function tarikDariSheet(rawKode: string): Promise<void> {
+        const kode = rawKode.trim().toUpperCase();
+        if (!kode) {
+          setMsg("Isi kode nota dulu.", true);
+          return;
+        }
+        if (!API_URL) {
+          setMsg("API_URL belum diisi — isi manual di form atau tempel URL Apps Script.", true);
+          return;
+        }
+        setMsg("Mengambil data dari Google Sheet...");
+        try {
+          const sep = API_URL.includes("?") ? "&" : "?";
+          const res = await fetch(`${API_URL}${sep}kode=${encodeURIComponent(kode)}`);
+          if (!res.ok) throw new Error("HTTP error");
+          const json = (await res.json()) as ApiResponse;
+          if (!json.ok || !json.data) {
+            setMsg(`Kode "${kode}" tidak ditemukan di Sheet.`, true);
+            return;
+          }
+          const d = json.data;
+          if (inKode) inKode.value = d.kode_nota;
+          if (inNama) inNama.value = d.nama_inisial;
+          if (inPerangkat) inPerangkat.value = d.perangkat;
+          if (inKeluhan) inKeluhan.value = d.keluhan;
+          if (inStatus && d.status) inStatus.value = d.status;
+          if (inCatatan) inCatatan.value = d.catatan_teknisi;
+          if (inTglMasuk && d.tanggal_masuk) inTglMasuk.value = d.tanggal_masuk;
+          if (inTglAmbil) inTglAmbil.value = d.tanggal_ambil || "";
+          if (inGaransi) inGaransi.value = String(d.garansi_hari || 0);
+          render();
+          setMsg(`Data ${d.kode_nota} berhasil dimuat.`);
+        } catch {
+          setMsg("Gagal mengambil data dari Google Sheet.", true);
+        }
+      }
+
+      async function simpanKeSheet(): Promise<void> {
+        if (!API_URL) {
+          setMsg("Isi dulu API_URL dengan URL /exec Apps Script.", true);
+          return;
+        }
+        const kode = (inKode?.value || "").trim().toUpperCase();
+        const pin = (inPin?.value || "").trim();
+        if (!kode) {
+          setMsg("Kode nota wajib diisi.", true);
+          return;
+        }
+        if (!pin) {
+          setMsg("Masukkan PIN admin terlebih dahulu.", true);
+          return;
+        }
+
+        if (saveBtn) {
+          saveBtn.disabled = true;
+          saveBtn.textContent = "Menyimpan...";
+        }
+        setMsg("Menyimpan ke Google Sheet...");
+
+        try {
+          // Pakai text/plain supaya tidak terkena blokir CORS preflight di Apps Script
+          const res = await fetch(API_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({
+              pin,
+              kode_nota: kode,
+              nama_inisial: inNama?.value || "",
+              perangkat: inPerangkat?.value || "",
+              keluhan: inKeluhan?.value || "",
+              status: inStatus?.value || "Diterima",
+              catatan_teknisi: inCatatan?.value || "",
+              tanggal_masuk: inTglMasuk?.value || "",
+              tanggal_ambil: inTglAmbil?.value || "",
+              garansi_hari: Number(inGaransi?.value || 0),
+              no_hp_internal: inHp?.value || "",
+            }),
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const json = (await res.json()) as SaveResponse;
+          if (!json.ok) {
+            setMsg(json.message || "Gagal menyimpan ke Sheet.", true);
+            return;
+          }
+          const ket = json.action === "updated" ? "diperbarui" : "ditambahkan";
+          setMsg(`Berhasil ${ket} di baris ${json.row} (${kode}).`);
+        } catch {
+          setMsg("Koneksi gagal saat menyimpan ke Google Sheet.", true);
+        } finally {
+          if (saveBtn) {
+            saveBtn.disabled = false;
+            saveBtn.textContent = "Simpan ke Sheet";
+          }
+        }
+      }
+
+      // Nilai awal supaya langsung enak dites
+      if (inKode) {
+        const qKode = new URLSearchParams(window.location.search).get("kode");
+        inKode.value = qKode ? qKode.trim().toUpperCase() : acakKode();
+      }
+      if (inTglMasuk && !inTglMasuk.value) {
+        inTglMasuk.value = todayIso();
+      }
+
+      [
+        inKode,
+        inJenis,
+        inStatus,
+        inNama,
+        inHp,
+        inPerangkat,
+        inKeluhan,
+        inCatatan,
+        inTglMasuk,
+        inTglAmbil,
+        inGaransi,
+        inBiaya,
+        inDp,
+      ].forEach((el) => {
+        el?.addEventListener("input", render);
+        el?.addEventListener("change", render);
+      });
+
+      document.getElementById("btn-gen-kode")?.addEventListener("click", () => {
+        if (inKode) inKode.value = acakKode();
+        render();
+      });
+
+      document.getElementById("btn-fetch")?.addEventListener("click", () => {
+        void tarikDariSheet(inKode?.value || "");
+      });
+
+      saveBtn?.addEventListener("click", () => {
+        void simpanKeSheet();
+      });
+
+      document.getElementById("btn-print")?.addEventListener("click", () => {
+        window.print();
+      });
+
+      document.getElementById("btn-copy-wa")?.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(buildWaText());
+          setMsg("Teks nota WA berhasil disalin.");
+        } catch {
+          setMsg("Gagal menyalin teks.", true);
+        }
+      });
+
+      render();
+
+      const awalKode = new URLSearchParams(window.location.search).get("kode");
+      if (awalKode && API_URL) {
+        void tarikDariSheet(awalKode);
+      }
+    </script>
+  </body>
+</html>
