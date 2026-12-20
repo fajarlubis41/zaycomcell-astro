@@ -1,0 +1,366 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+const title = "Kebijakan Privasi | Zaycomcell";
+const description =
+  "Kebijakan Privasi Zaycomcell mengenai pengelolaan informasi pengunjung, cookie, iklan Google AdSense, dan layanan pihak ketiga di zaycomcell.com.";
+
+const lastUpdated = "2026-11-05";
+const lastUpdatedLabel = "5 November 2026";
+
+const sections = [
+  { id: "pendahuluan", num: "01", label: "Pendahuluan" },
+  { id: "informasi", num: "02", label: "Informasi yang Dikumpulkan" },
+  { id: "cookie", num: "03", label: "Cookie & Pelacakan" },
+  { id: "adsense", num: "04", label: "Google AdSense" },
+  { id: "pihak-ketiga", num: "05", label: "Layanan Pihak Ketiga" },
+  { id: "tautan", num: "06", label: "Tautan Eksternal" },
+  { id: "keamanan", num: "07", label: "Keamanan Informasi" },
+  { id: "perubahan", num: "08", label: "Perubahan Kebijakan" },
+  { id: "kontak", num: "09", label: "Kontak" },
+];
+
+const siteURL = Astro.site ?? new URL("https://zaycomcell.com");
+const pageURL = new URL("/privacy-policy/", siteURL).href;
+
+const privacySchema = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": `${pageURL}#webpage`,
+      url: pageURL,
+      name: title,
+      description,
+      inLanguage: "id-ID",
+      dateModified: lastUpdated,
+      isPartOf: {
+        "@type": "WebSite",
+        "@id": "https://zaycomcell.com/#website",
+      },
+      publisher: {
+        "@id": "https://zaycomcell.com/#organization",
+      },
+    },
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        {
+          "@type": "ListItem",
+          position: 1,
+          name: "Beranda",
+          item: new URL("/", siteURL).href,
+        },
+        {
+          "@type": "ListItem",
+          position: 2,
+          name: "Kebijakan Privasi",
+          item: pageURL,
+        },
+      ],
+    },
+  ],
+};
+---
+
+<BaseLayout title={title} description={description}>
+  <script
+    type="application/ld+json"
+    slot="head"
+    is:inline
+    set:html={JSON.stringify(privacySchema).replace(/</g, "\\u003c")}
+  />
+
+  <!-- =========================================
+       HEADER KEBIJAKAN PRIVASI
+       ========================================= -->
+  <section class="relative isolate overflow-hidden border-b border-zinc-200 bg-white grid-bg-light px-5 pb-14 pt-32 sm:pt-40 lg:px-8 lg:pb-16">
+    <div class="pointer-events-none absolute -top-20 left-1/3 -z-10 h-72 w-72 rounded-full bg-cyan-100/50 blur-3xl"></div>
+    <div class="pointer-events-none absolute bottom-0 right-1/4 -z-10 h-64 w-64 rounded-full bg-emerald-100/40 blur-3xl"></div>
+
+    <div class="reveal mx-auto max-w-4xl">
+      <nav aria-label="Breadcrumb" class="mb-4 flex items-center gap-1.5 text-xs text-zinc-500">
+        <a href="/" class="transition hover:text-cyan-700">Beranda</a>
+        <span aria-hidden="true">/</span>
+        <span class="text-zinc-700" aria-current="page">Kebijakan Privasi</span>
+      </nav>
+
+      <p class="mb-3 font-mono text-xs font-semibold uppercase tracking-wider text-cyan-700">
+        // Legal
+      </p>
+
+      <h1 class="text-3xl font-extrabold tracking-tight text-zinc-950 sm:text-4xl lg:text-5xl">
+        Kebijakan <span class="gradient-text">Privasi</span>
+      </h1>
+
+      <p class="mt-4 max-w-2xl leading-7 text-zinc-600">
+        Penjelasan mengenai pengelolaan informasi pengunjung, penggunaan cookie, Google AdSense,
+        dan layanan pihak ketiga di <strong class="font-semibold text-zinc-900">zaycomcell.com</strong>.
+      </p>
+
+      <div class="mt-6 inline-flex items-center gap-2 rounded-full border border-zinc-200 bg-zinc-50 px-3.5 py-1.5 font-mono text-xs text-zinc-600">
+        <span class="h-2 w-2 rounded-full bg-emerald-500" aria-hidden="true"></span>
+        <span>Terakhir diperbarui: <time datetime={lastUpdated}>{lastUpdatedLabel}</time></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================
+       ISI DOKUMEN
+       ========================================= -->
+  <section aria-label="Isi kebijakan privasi" class="bg-zinc-50 px-5 py-14 lg:px-8 lg:py-20">
+    <div class="mx-auto max-w-4xl space-y-6">
+      <!-- Navigasi Cepat / Daftar Isi -->
+      <nav
+        aria-label="Daftar isi kebijakan privasi"
+        class="rounded-2xl border border-zinc-200 bg-white p-5 sm:p-6"
+      >
+        <p class="mb-3.5 font-mono text-xs font-semibold uppercase tracking-wider text-zinc-500">
+          Daftar Isi
+        </p>
+        <ul class="grid gap-2 text-sm sm:grid-cols-2 lg:grid-cols-3">
+          {sections.map((item) => (
+            <li>
+              <a
+                href={`#${item.id}`}
+                class="group flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-zinc-700 transition hover:bg-zinc-50 hover:text-cyan-700"
+              >
+                <span class="font-mono text-xs font-semibold text-cyan-700/80 group-hover:text-cyan-700">
+                  {item.num}
+                </span>
+                <span class="truncate">{item.label}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      <!-- Kartu Artikel Utama (tanpa .reveal agar teks panjang selalu langsung tampil) -->
+      <article class="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm sm:p-10">
+        <div class="divide-y divide-zinc-100">
+          <!-- 1. Pendahuluan -->
+          <section id="pendahuluan" aria-labelledby="heading-pendahuluan" class="scroll-mt-24 pb-8">
+            <h2 id="heading-pendahuluan" class="flex items-baseline gap-3 text-xl font-bold tracking-tight text-zinc-950">
+              <span class="font-mono text-sm font-semibold text-cyan-700">01</span>
+              <span>Pendahuluan</span>
+            </h2>
+            <p class="mt-4 leading-7 text-zinc-600">
+              Selamat datang di Zaycomcell (<a
+                href="https://zaycomcell.com/"
+                class="font-medium text-cyan-700 underline decoration-cyan-200 underline-offset-4 transition hover:text-cyan-900 hover:decoration-cyan-600"
+              >https://zaycomcell.com/</a>). Kami menghargai privasi pengunjung dan berkomitmen
+              untuk menjaga transparansi mengenai penggunaan informasi saat Kamu mengakses website ini.
+            </p>
+          </section>
+
+          <!-- 2. Informasi yang Dikumpulkan -->
+          <section id="informasi" aria-labelledby="heading-informasi" class="scroll-mt-24 py-8">
+            <h2 id="heading-informasi" class="flex items-baseline gap-3 text-xl font-bold tracking-tight text-zinc-950">
+              <span class="font-mono text-sm font-semibold text-cyan-700">02</span>
+              <span>Informasi yang Dikumpulkan</span>
+            </h2>
+            <div class="mt-4 space-y-4 leading-7 text-zinc-600">
+              <p>
+                Zaycomcell tidak menyediakan formulir pendaftaran akun atau pengumpulan data pribadi
+                secara langsung melalui halaman website.
+              </p>
+              <p>
+                Namun, informasi teknis tertentu seperti alamat IP, jenis browser, perangkat, dan
+                aktivitas kunjungan dapat diproses oleh penyedia hosting atau layanan pihak ketiga
+                sesuai kebijakan mereka.
+              </p>
+            </div>
+          </section>
+
+          <!-- 3. Cookie dan Teknologi Pelacakan -->
+          <section id="cookie" aria-labelledby="heading-cookie" class="scroll-mt-24 py-8">
+            <h2 id="heading-cookie" class="flex items-baseline gap-3 text-xl font-bold tracking-tight text-zinc-950">
+              <span class="font-mono text-sm font-semibold text-cyan-700">03</span>
+              <span>Cookie dan Teknologi Pelacakan</span>
+            </h2>
+            <div class="mt-4 space-y-4 leading-7 text-zinc-600">
+              <p>
+                Website ini dapat menggunakan cookie atau teknologi serupa melalui layanan pihak
+                ketiga untuk mendukung fungsi website, analisis pengunjung, dan penyajian iklan.
+              </p>
+              <p>
+                Pengunjung dapat mengatur atau menonaktifkan cookie melalui pengaturan browser
+                masing-masing. Perlu diketahui, menonaktifkan cookie dapat memengaruhi fungsi
+                tertentu dari layanan yang digunakan.
+              </p>
+            </div>
+          </section>
+
+          <!-- 4. Google AdSense dan Iklan Pihak Ketiga -->
+          <section id="adsense" aria-labelledby="heading-adsense" class="scroll-mt-24 py-8">
+            <h2 id="heading-adsense" class="flex items-baseline gap-3 text-xl font-bold tracking-tight text-zinc-950">
+              <span class="font-mono text-sm font-semibold text-cyan-700">04</span>
+              <span>Google AdSense dan Iklan Pihak Ketiga</span>
+            </h2>
+            <div class="mt-4 space-y-4 leading-7 text-zinc-600">
+              <p>
+                Website ini dapat menampilkan iklan yang disediakan oleh Google AdSense atau jaringan
+                iklan pihak ketiga lainnya. Jika iklan Google ditayangkan, Google dapat menggunakan
+                cookie untuk membantu menayangkan, mengukur, dan membatasi frekuensi iklan.
+              </p>
+              <p>
+                Google dan mitra iklannya dapat menggunakan informasi dari kunjungan Kamu ke website
+                ini maupun situs lain untuk menampilkan iklan yang relevan. Iklan dapat berupa iklan
+                yang dipersonalisasi atau non-personalisasi, sesuai pengaturan pengguna, wilayah, dan
+                ketentuan layanan yang berlaku.
+              </p>
+              <p>Kamu dapat mengelola preferensi iklan Google melalui:</p>
+              <ul class="space-y-2.5 rounded-xl border border-zinc-200/80 bg-zinc-50 p-4 text-sm sm:p-5">
+                <li class="flex items-start gap-2.5">
+                  <span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-cyan-600" aria-hidden="true"></span>
+                  <span>
+                    <a
+                      href="https://myadcenter.google.com/"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="font-semibold text-cyan-700 underline decoration-cyan-200 underline-offset-4 transition hover:text-cyan-900 hover:decoration-cyan-600"
+                    >Google My Ad Center</a> — mengelola preferensi iklan.
+                  </span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-cyan-600" aria-hidden="true"></span>
+                  <span>
+                    <a
+                      href="https://policies.google.com/technologies/partner-sites"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="font-semibold text-cyan-700 underline decoration-cyan-200 underline-offset-4 transition hover:text-cyan-900 hover:decoration-cyan-600"
+                    >Cara Google menggunakan informasi dari situs atau aplikasi yang menggunakan layanannya</a>.
+                  </span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <span class="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-cyan-600" aria-hidden="true"></span>
+                  <span>
+                    <a
+                      href="https://policies.google.com/privacy"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="font-semibold text-cyan-700 underline decoration-cyan-200 underline-offset-4 transition hover:text-cyan-900 hover:decoration-cyan-600"
+                    >Kebijakan Privasi Google</a>.
+                  </span>
+                </li>
+              </ul>
+              <p>
+                Informasi lebih lanjut mengenai penggunaan cookie dan teknologi iklan dapat dibaca
+                pada dokumentasi serta kebijakan resmi Google yang ditautkan di atas.
+              </p>
+            </div>
+          </section>
+
+          <!-- 5. Layanan Pihak Ketiga -->
+          <section id="pihak-ketiga" aria-labelledby="heading-pihak-ketiga" class="scroll-mt-24 py-8">
+            <h2 id="heading-pihak-ketiga" class="flex items-baseline gap-3 text-xl font-bold tracking-tight text-zinc-950">
+              <span class="font-mono text-sm font-semibold text-cyan-700">05</span>
+              <span>Layanan Pihak Ketiga</span>
+            </h2>
+            <div class="mt-4 space-y-4 leading-7 text-zinc-600">
+              <p>
+                Website ini dapat menggunakan layanan eksternal seperti Google Fonts, Google AdSense,
+                atau layanan lain untuk mendukung tampilan, fungsi, dan pengembangan website.
+              </p>
+              <p>
+                Layanan tersebut dapat memproses informasi sesuai kebijakan privasi masing-masing
+                penyedia. Kami menyarankan Kamu membaca kebijakan privasi layanan terkait untuk
+                mengetahui lebih lanjut.
+              </p>
+            </div>
+          </section>
+
+          <!-- 6. Tautan Eksternal -->
+          <section id="tautan" aria-labelledby="heading-tautan" class="scroll-mt-24 py-8">
+            <h2 id="heading-tautan" class="flex items-baseline gap-3 text-xl font-bold tracking-tight text-zinc-950">
+              <span class="font-mono text-sm font-semibold text-cyan-700">06</span>
+              <span>Tautan Eksternal</span>
+            </h2>
+            <p class="mt-4 leading-7 text-zinc-600">
+              Website ini dapat memuat tautan menuju website eksternal. Kami tidak bertanggung jawab
+              atas kebijakan privasi atau konten yang terdapat pada website pihak ketiga tersebut.
+            </p>
+          </section>
+
+          <!-- 7. Keamanan Informasi -->
+          <section id="keamanan" aria-labelledby="heading-keamanan" class="scroll-mt-24 py-8">
+            <h2 id="heading-keamanan" class="flex items-baseline gap-3 text-xl font-bold tracking-tight text-zinc-950">
+              <span class="font-mono text-sm font-semibold text-cyan-700">07</span>
+              <span>Keamanan Informasi</span>
+            </h2>
+            <p class="mt-4 leading-7 text-zinc-600">
+              Kami berupaya menjaga keamanan website dan memanfaatkan layanan infrastruktur yang
+              mendukung perlindungan koneksi serta pengelolaan website. Namun, tidak ada metode
+              transmisi atau penyimpanan data melalui internet yang dapat dijamin sepenuhnya aman.
+            </p>
+          </section>
+
+          <!-- 8. Perubahan Kebijakan Privasi -->
+          <section id="perubahan" aria-labelledby="heading-perubahan" class="scroll-mt-24 py-8">
+            <h2 id="heading-perubahan" class="flex items-baseline gap-3 text-xl font-bold tracking-tight text-zinc-950">
+              <span class="font-mono text-sm font-semibold text-cyan-700">08</span>
+              <span>Perubahan Kebijakan Privasi</span>
+            </h2>
+            <p class="mt-4 leading-7 text-zinc-600">
+              Kebijakan Privasi ini dapat diperbarui sewaktu-waktu sesuai perubahan layanan, fitur,
+              atau ketentuan yang berlaku. Perubahan akan dipublikasikan pada halaman ini.
+            </p>
+          </section>
+
+          <!-- 9. Kontak -->
+          <section id="kontak" aria-labelledby="heading-kontak" class="scroll-mt-24 pt-8">
+            <h2 id="heading-kontak" class="flex items-baseline gap-3 text-xl font-bold tracking-tight text-zinc-950">
+              <span class="font-mono text-sm font-semibold text-cyan-700">09</span>
+              <span>Kontak</span>
+            </h2>
+            <p class="mt-4 leading-7 text-zinc-600">
+              Jika Kamu memiliki pertanyaan mengenai Kebijakan Privasi ini, silakan hubungi kami melalui:
+            </p>
+            <div class="mt-4 grid gap-3 sm:grid-cols-2">
+              <a
+                href="mailto:contact@zaycomcell.com"
+                class="flex flex-col rounded-xl border border-zinc-200 bg-zinc-50 px-4 py-3.5 transition hover:border-cyan-300 hover:bg-cyan-50/50"
+              >
+                <span class="font-mono text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
+                  Email
+                </span>
+                <span class="mt-1 break-all text-sm font-semibold text-cyan-700">
+                  contact@zaycomcell.com
+                </span>
+              </a>
+
+              <a
+                href="https://zaycomcell.com/"
+                class="flex flex-col rounded-xl border border-zinc-200 bg-zinc-50 px-4 py-3.5 transition hover:border-emerald-300 hover:bg-emerald-50/50"
+              >
+                <span class="font-mono text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
+                  Website
+                </span>
+                <span class="mt-1 text-sm font-semibold text-emerald-700">
+                  zaycomcell.com
+                </span>
+              </a>
+            </div>
+          </section>
+        </div>
+      </article>
+
+      <!-- Tombol Kembali -->
+      <div class="flex flex-wrap items-center justify-between gap-4 pt-2 text-sm">
+        <a
+          href="/"
+          class="inline-flex items-center gap-1.5 font-semibold text-zinc-700 transition hover:text-cyan-700"
+        >
+          <span aria-hidden="true">←</span> Kembali ke Beranda
+        </a>
+        <a
+          href="/contact/"
+          class="inline-flex items-center gap-1.5 font-semibold text-cyan-700 transition hover:text-cyan-900"
+        >
+          Halaman Kontak <span aria-hidden="true">→</span>
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

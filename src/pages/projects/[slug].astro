@@ -1,0 +1,592 @@
+---
+import { getCollection, render } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+
+export async function getStaticPaths() {
+  const projects = await getCollection("projects");
+  return projects.map((project) => ({
+    params: { slug: project.id },
+    props: { project },
+  }));
+}
+
+const { project } = Astro.props;
+const { Content } = await render(project);
+const data = project.data;
+
+const accentMap = {
+  cyan: {
+    code: "text-cyan-700",
+    glow: "bg-cyan-100/50",
+    badge: "bg-cyan-50 text-cyan-700 ring-cyan-200/70",
+  },
+  emerald: {
+    code: "text-emerald-700",
+    glow: "bg-emerald-100/50",
+    badge: "bg-emerald-50 text-emerald-700 ring-emerald-200/70",
+  },
+  amber: {
+    code: "text-amber-700",
+    glow: "bg-amber-100/50",
+    badge: "bg-amber-50 text-amber-800 ring-amber-200/80",
+  },
+  violet: {
+    code: "text-violet-700",
+    glow: "bg-violet-100/50",
+    badge: "bg-violet-50 text-violet-700 ring-violet-200/70",
+  },
+};
+
+const style = accentMap[data.accent];
+const eyebrowText =
+  data.eyebrow ?? `Proyek Pemrograman / ${data.code ?? "00"}`;
+
+const isExternalContact = data.contactUrl.startsWith("http");
+const isExternalOffer = data.offer?.ctaUrl.startsWith("http") ?? false;
+const isExternalRelated = data.relatedPost?.ctaUrl.startsWith("http") ?? false;
+const isGitHubRepo = data.repoUrl?.includes("github.com") ?? false;
+
+const siteURL = Astro.site ?? new URL("https://zaycomcell.com");
+const pageURL = new URL(`/projects/${project.id}/`, siteURL).href;
+const previewImageURL = data.previewImage
+  ? new URL(data.previewImage, siteURL).href
+  : undefined;
+const previewAlt = data.imageAlt ?? `Preview ${data.title}`;
+const pageTitle = `${data.seoTitle ?? data.title} | Zaycomcell`;
+
+const projectSchema = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": data.repoUrl ? "SoftwareSourceCode" : "CreativeWork",
+      name: data.title,
+      description: data.description,
+      url: pageURL,
+      inLanguage: "id-ID",
+      ...(data.tech.length > 0 ? { keywords: data.tech.join(", ") } : {}),
+      ...(previewImageURL ? { image: previewImageURL } : {}),
+      ...(data.repoUrl ? { codeRepository: data.repoUrl } : {}),
+      author: {
+        "@type": "Organization",
+        "@id": "https://zaycomcell.com/#organization",
+        name: "Zaycomcell",
+        url: siteURL.href,
+      },
+    },
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        {
+          "@type": "ListItem",
+          position: 1,
+          name: "Beranda",
+          item: new URL("/", siteURL).href,
+        },
+        {
+          "@type": "ListItem",
+          position: 2,
+          name: "Proyek",
+          item: new URL("/projects/", siteURL).href,
+        },
+        {
+          "@type": "ListItem",
+          position: 3,
+          name: data.title,
+          item: pageURL,
+        },
+      ],
+    },
+  ],
+};
+
+const kasirMenus = ["Dashboard", "Produk", "Transaksi", "Riwayat", "Laporan"];
+const cliMenus = [
+  { num: "1", label: "Tambah Produk" },
+  { num: "2", label: "Lihat Produk" },
+  { num: "3", label: "Transaksi" },
+  { num: "4", label: "Laporan Penjualan" },
+  { num: "0", label: "Keluar" },
+];
+---
+
+<BaseLayout
+  title={pageTitle}
+  description={data.description}
+  image={data.previewImage}
+  imageAlt={previewAlt}
+>
+  <script
+    type="application/ld+json"
+    slot="head"
+    is:inline
+    set:html={JSON.stringify(projectSchema).replace(/</g, "\\u003c")}
+  />
+
+  <!-- HEADER -->
+  <section class="relative isolate overflow-hidden border-b border-zinc-200 bg-white grid-bg-light px-5 pb-16 pt-28 sm:pt-36 lg:px-8 lg:pb-20">
+    <div class={`pointer-events-none absolute -top-20 right-1/4 -z-10 h-72 w-72 rounded-full blur-3xl ${style.glow}`}></div>
+    <div class="pointer-events-none absolute bottom-0 left-0 -z-10 h-64 w-64 rounded-full bg-zinc-100/80 blur-3xl"></div>
+
+    <div class="mx-auto max-w-6xl">
+      <div class="reveal">
+        <nav aria-label="Breadcrumb" class="mb-4 flex flex-wrap items-center gap-1.5 text-xs text-zinc-500">
+          <a href="/" class="transition hover:text-cyan-700">Beranda</a>
+          <span aria-hidden="true">/</span>
+          <a href="/projects/" class="transition hover:text-cyan-700">Proyek</a>
+          <span aria-hidden="true">/</span>
+          <span class="truncate text-zinc-700" aria-current="page">{data.title}</span>
+        </nav>
+
+        <a
+          href="/projects/"
+          class="mb-7 inline-flex items-center gap-1.5 rounded-full border border-zinc-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-zinc-600 transition hover:border-cyan-300 hover:text-cyan-700"
+        >
+          <span aria-hidden="true">←</span> Kembali ke project
+        </a>
+
+        <p class={`mb-3 font-mono text-xs font-semibold uppercase tracking-wider ${style.code}`}>
+          // {eyebrowText}
+        </p>
+
+        <h1 class="max-w-4xl text-3xl font-extrabold leading-tight tracking-tight text-zinc-950 sm:text-4xl lg:text-5xl">
+          {data.title}
+        </h1>
+
+        <p class="mt-5 max-w-3xl leading-7 text-zinc-600 sm:text-lg sm:leading-8">
+          {data.summary ?? data.description}
+        </p>
+
+        <div class="mt-6 flex flex-wrap gap-2">
+          {data.tech.map((item) => (
+            <span class={`rounded-md px-2.5 py-1 text-xs font-semibold ring-1 ${style.badge}`}>
+              {item}
+            </span>
+          ))}
+        </div>
+      </div>
+
+      <!-- Preview Gambar -->
+      {data.previewImage && (
+        <div class="reveal mt-10 overflow-hidden rounded-2xl border border-zinc-200 bg-zinc-100 p-3 sm:p-4">
+          <img
+            src={data.previewImage}
+            alt={previewAlt}
+            width="1200"
+            height="675"
+            loading="eager"
+            fetchpriority="high"
+            decoding="async"
+            class="h-auto w-full rounded-xl border border-zinc-200 bg-white object-cover"
+          />
+        </div>
+      )}
+
+      <!-- Preview Mockup Skor Digital Pencak Silat -->
+      {!data.previewImage && data.preview === "skor-pencak-silat" && (
+        <div class="reveal mt-10 rounded-2xl border border-zinc-200 bg-zinc-100/90 p-5 sm:p-8 lg:p-10">
+          <div class="rounded-xl border border-zinc-800 bg-zinc-950 p-5 shadow-xl shadow-zinc-900/15 sm:p-8">
+            <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+              <span class="font-mono text-xs font-semibold text-cyan-300">
+                LIVE SCORING SYSTEM
+              </span>
+              <span class="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-medium text-emerald-300">
+                <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
+                Konsep sistem
+              </span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-4">
+              <div class="rounded-xl border border-cyan-500/25 bg-cyan-500/10 p-5 sm:p-6">
+                <p class="font-mono text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+                  Sudut Biru
+                </p>
+                <p class="mt-2.5 text-4xl font-bold text-cyan-300 sm:text-5xl">--</p>
+              </div>
+
+              <div class="rounded-xl border border-red-500/25 bg-red-500/10 p-5 sm:p-6">
+                <p class="font-mono text-[11px] font-semibold uppercase tracking-wider text-zinc-400">
+                  Sudut Merah
+                </p>
+                <p class="mt-2.5 text-4xl font-bold text-red-300 sm:text-5xl">--</p>
+              </div>
+            </div>
+
+            <div class="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-white/5 bg-zinc-900/70 px-4 py-3">
+              <span class="text-xs text-zinc-400">Sinkronisasi juri → operator</span>
+              <span class="font-mono text-xs text-cyan-300">Socket.io</span>
+            </div>
+
+            <p class="mt-5 text-xs text-zinc-500 sm:text-sm">
+              Ilustrasi antarmuka — bukan tampilan pertandingan langsung.
+            </p>
+          </div>
+        </div>
+      )}
+
+      <!-- Preview Mockup Inventory QC -->
+      {!data.previewImage && data.preview === "inventory" && (
+        <div class="reveal mt-10 rounded-2xl border border-zinc-200 bg-zinc-100/90 p-5 sm:p-8 lg:p-10">
+          <div class="rounded-xl border border-zinc-200 bg-white p-5 shadow-sm sm:p-8">
+            <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+              <span class="font-mono text-xs font-semibold text-emerald-700">
+                INVENTORY / QUALITY CONTROL
+              </span>
+              <span class="inline-flex items-center gap-1.5 rounded-full border border-zinc-200 bg-zinc-50 px-3 py-1 text-xs font-medium text-zinc-500">
+                <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+                Dashboard Preview
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-3">
+              <div class="rounded-xl border border-zinc-200 bg-zinc-50 p-5">
+                <p class="font-mono text-[11px] font-semibold uppercase tracking-wider text-zinc-500">Items</p>
+                <p class="mt-2.5 text-3xl font-bold text-zinc-900">--</p>
+              </div>
+              <div class="rounded-xl border border-emerald-200/80 bg-emerald-50/70 p-5">
+                <p class="font-mono text-[11px] font-semibold uppercase tracking-wider text-emerald-700">QC Pass</p>
+                <p class="mt-2.5 text-3xl font-bold text-emerald-700">--</p>
+              </div>
+              <div class="rounded-xl border border-amber-200/80 bg-amber-50/70 p-5">
+                <p class="font-mono text-[11px] font-semibold uppercase tracking-wider text-amber-700">Pending</p>
+                <p class="mt-2.5 text-3xl font-bold text-amber-700">--</p>
+              </div>
+            </div>
+
+            <div class="mt-4 space-y-2">
+              <div class="flex items-center gap-3 rounded-lg border border-zinc-200/80 bg-zinc-50 px-4 py-3">
+                <span class="h-2 w-2 shrink-0 rounded-full bg-emerald-500"></span>
+                <div class="h-2 flex-1 rounded bg-zinc-200"></div>
+                <span class="font-mono text-[11px] font-medium text-zinc-500">Inventory</span>
+              </div>
+              <div class="flex items-center gap-3 rounded-lg border border-zinc-200/80 bg-zinc-50 px-4 py-3">
+                <span class="h-2 w-2 shrink-0 rounded-full bg-amber-500"></span>
+                <div class="h-2 w-2/3 rounded bg-zinc-200"></div>
+                <span class="font-mono text-[11px] font-medium text-zinc-500">QC Check</span>
+              </div>
+            </div>
+
+            <p class="mt-5 text-xs text-zinc-500 sm:text-sm">
+              Ilustrasi dashboard konsep, bukan data operasional langsung.
+            </p>
+          </div>
+        </div>
+      )}
+
+      <!-- Preview Mockup Kasir-Pro V3 -->
+      {!data.previewImage && data.preview === "kasir-pro-v3" && (
+        <div class="reveal mt-10 rounded-2xl border border-zinc-200 bg-zinc-100/90 p-5 sm:p-8 lg:p-10">
+          <div class="overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-sm">
+            <div class="flex items-center justify-between border-b border-zinc-200 bg-zinc-50 px-5 py-3.5">
+              <div class="flex items-center gap-2" aria-hidden="true">
+                <span class="h-2.5 w-2.5 rounded-full bg-red-400"></span>
+                <span class="h-2.5 w-2.5 rounded-full bg-amber-400"></span>
+                <span class="h-2.5 w-2.5 rounded-full bg-emerald-400"></span>
+              </div>
+              <span class="font-mono text-xs font-semibold text-cyan-700">
+                KASIR-PRO V3
+              </span>
+            </div>
+
+            <div class="p-5 sm:p-8">
+              <div class="mb-7 text-center">
+                <p class="text-2xl font-extrabold tracking-tight text-zinc-950">
+                  KASIR-PRO <span class="text-cyan-600">V3</span>
+                </p>
+                <p class="mt-1.5 text-xs font-medium text-zinc-500">
+                  Desktop Point of Sale Application
+                </p>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                <div class="rounded-xl border border-zinc-200 bg-zinc-50 p-4">
+                  <p class="text-xs font-medium text-zinc-500">Transaksi</p>
+                  <p class="mt-2 text-2xl font-bold text-cyan-700">28</p>
+                </div>
+
+                <div class="rounded-xl border border-zinc-200 bg-zinc-50 p-4">
+                  <p class="text-xs font-medium text-zinc-500">Penjualan</p>
+                  <p class="mt-2 text-xl font-bold text-cyan-700">Rp6,75 Jt</p>
+                </div>
+
+                <div class="rounded-xl border border-emerald-200/80 bg-emerald-50/70 p-4">
+                  <p class="text-xs font-medium text-emerald-700">Uang Diterima</p>
+                  <p class="mt-2 text-xl font-bold text-emerald-800">Rp6,75 Jt</p>
+                </div>
+
+                <div class="rounded-xl border border-zinc-200 bg-zinc-50 p-4">
+                  <p class="text-xs font-medium text-zinc-500">Kembalian</p>
+                  <p class="mt-2 text-xl font-bold text-zinc-900">Rp0</p>
+                </div>
+              </div>
+
+              <div class="mt-5 rounded-xl border border-zinc-200 bg-zinc-50/80 p-5">
+                <p class="mb-3.5 font-mono text-xs font-semibold uppercase tracking-wider text-zinc-500">
+                  Menu Aplikasi
+                </p>
+                <div class="grid grid-cols-2 gap-2.5 text-center text-sm font-semibold text-zinc-700 sm:grid-cols-5">
+                  {kasirMenus.map((menu) => (
+                    <div class="rounded-lg border border-zinc-200 bg-white px-3 py-2.5 shadow-xs">
+                      {menu}
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <p class="mt-4 text-center font-mono text-[11px] tracking-wider text-zinc-500">
+            PYTHON GUI · SQLITE DATABASE · DESKTOP APPLICATION
+          </p>
+          <p class="mt-1.5 text-center text-xs text-zinc-500">
+            Visual ilustrasi dashboard, bukan tampilan aplikasi langsung.
+          </p>
+        </div>
+      )}
+
+      <!-- Preview Mockup Terminal Kasir Python CLI -->
+      {!data.previewImage && data.preview === "kasir-python" && (
+        <div class="reveal mt-10 rounded-2xl border border-zinc-200 bg-zinc-100/90 p-5 sm:p-8 lg:p-10">
+          <div class="overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950 shadow-xl shadow-zinc-900/15">
+            <div class="flex items-center justify-between border-b border-zinc-800 bg-zinc-900/70 px-5 py-3.5">
+              <div class="flex items-center gap-2" aria-hidden="true">
+                <span class="h-2.5 w-2.5 rounded-full bg-red-400"></span>
+                <span class="h-2.5 w-2.5 rounded-full bg-amber-400"></span>
+                <span class="h-2.5 w-2.5 rounded-full bg-emerald-400"></span>
+              </div>
+              <span class="font-mono text-xs text-zinc-400">kasir.py</span>
+            </div>
+
+            <div class="overflow-x-auto p-5 font-mono text-xs leading-7 sm:p-8 sm:text-sm">
+              <p class="text-amber-300">$ python kasir.py</p>
+              <p class="mt-3 font-semibold text-white">=== APLIKASI KASIR ===</p>
+
+              <div class="mt-3 space-y-1">
+                {cliMenus.map((item) => (
+                  <p>
+                    <span class="text-emerald-300">[{item.num}]</span>{" "}
+                    <span class="text-zinc-300">{item.label}</span>
+                  </p>
+                ))}
+              </div>
+
+              <div class="mt-5 border-t border-zinc-800 pt-4">
+                <span class="text-cyan-300">Pilih menu: </span>
+                <span class="animate-pulse text-amber-300">_</span>
+              </div>
+            </div>
+          </div>
+
+          <p class="mt-4 text-center font-mono text-[11px] tracking-wider text-zinc-500">
+            PYTHON · COMMAND LINE INTERFACE
+          </p>
+        </div>
+      )}
+    </div>
+  </section>
+
+  <!-- KONTEN MARKDOWN & SIDEBAR -->
+  <section class="bg-zinc-50 px-5 py-14 lg:px-8 lg:py-20">
+    <div class="mx-auto grid max-w-6xl gap-8 md:grid-cols-3">
+      <article class="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm sm:p-9 md:col-span-2">
+        <div class="md-content">
+          <Content />
+        </div>
+
+        {data.offer && (
+          <section class="mt-10 rounded-2xl border border-emerald-200 bg-emerald-50/60 p-6 sm:p-8">
+            <p class="font-mono text-xs font-semibold uppercase tracking-wider text-emerald-700">
+              {data.offer.eyebrow}
+            </p>
+            <h2 class="mt-2.5 text-2xl font-bold tracking-tight text-zinc-950">
+              {data.offer.title}
+            </h2>
+            <p class="mt-3 text-sm leading-7 text-zinc-700 sm:text-base">
+              {data.offer.desc}
+            </p>
+            <a
+              href={data.offer.ctaUrl}
+              target={isExternalOffer ? "_blank" : undefined}
+              rel={isExternalOffer ? "noopener noreferrer" : undefined}
+              class="mt-6 inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700"
+            >
+              <span>{data.offer.ctaLabel}</span>
+              <span aria-hidden="true">{isExternalOffer ? "↗" : "→"}</span>
+            </a>
+          </section>
+        )}
+
+        {data.note && (
+          <p class="mt-8 rounded-xl border border-zinc-200 bg-zinc-50 px-4 py-3 text-xs leading-6 text-zinc-500 sm:text-sm">
+            {data.note}
+          </p>
+        )}
+      </article>
+
+      <aside class="h-fit rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm md:sticky md:top-24">
+        <h2 class="text-lg font-bold text-zinc-950">{data.sidebarTitle}</h2>
+
+        {data.availability && (
+          <div class="mt-5 rounded-xl border border-emerald-200 bg-emerald-50/70 p-4">
+            <p class="text-sm font-semibold text-emerald-800">
+              ✓ {data.availability.badge}
+            </p>
+            <p class="mt-1.5 text-xs leading-5 text-emerald-900/75">
+              {data.availability.desc}
+            </p>
+          </div>
+        )}
+
+        <div class="mt-5">
+          <p class="font-mono text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
+            {data.techLabel}
+          </p>
+          <div class="mt-2.5 flex flex-wrap gap-2">
+            {data.tech.map((item) => (
+              <span class={`rounded-md px-2.5 py-1 text-xs font-semibold ring-1 ${style.badge}`}>
+                {item}
+              </span>
+            ))}
+          </div>
+        </div>
+
+        {data.category && (
+          <div class="mt-6 border-t border-zinc-100 pt-5">
+            <p class="font-mono text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
+              Kategori
+            </p>
+            <p class="mt-1.5 text-sm leading-6 text-zinc-600">{data.category}</p>
+          </div>
+        )}
+
+        {data.collaboration && (
+          <div class="mt-6 border-t border-zinc-100 pt-5">
+            <p class="font-mono text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
+              Kerja Sama
+            </p>
+            <p class="mt-1.5 text-sm leading-6 text-zinc-600">{data.collaboration}</p>
+          </div>
+        )}
+
+        {data.appType && (
+          <div class="mt-6 border-t border-zinc-100 pt-5">
+            <p class="font-mono text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
+              Jenis Aplikasi
+            </p>
+            <p class="mt-1.5 text-sm leading-6 text-zinc-600">{data.appType}</p>
+          </div>
+        )}
+
+        {data.purpose && (
+          <div class="mt-5">
+            <p class="font-mono text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
+              Tujuan
+            </p>
+            <p class="mt-1.5 text-sm leading-6 text-zinc-600">{data.purpose}</p>
+          </div>
+        )}
+
+        {data.deliverables && (
+          <div class="mt-6 border-t border-zinc-100 pt-5">
+            <p class="font-mono text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
+              Produk yang Didapatkan
+            </p>
+            <p class="mt-1.5 text-sm leading-6 text-zinc-600">{data.deliverables}</p>
+          </div>
+        )}
+
+        {data.purchaseModel && (
+          <div class="mt-5">
+            <p class="font-mono text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
+              Model Pembelian
+            </p>
+            <p class="mt-1.5 text-sm leading-6 text-zinc-600">{data.purchaseModel}</p>
+          </div>
+        )}
+
+        {data.pricingNote && (
+          <div class="mt-5">
+            <p class="font-mono text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
+              Harga & Lisensi
+            </p>
+            <p class="mt-1.5 text-sm leading-6 text-zinc-600">{data.pricingNote}</p>
+          </div>
+        )}
+
+        <div class="mt-6 flex flex-col gap-3 border-t border-zinc-100 pt-5">
+          {data.demoUrl && (
+            <a
+              href={data.demoUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-zinc-950 px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-cyan-700"
+            >
+              <span>{data.demoLabel}</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+          )}
+
+          {data.repoUrl && (
+            <a
+              href={data.repoUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-zinc-300 bg-white px-4 py-3 text-sm font-semibold text-zinc-800 transition hover:border-zinc-400 hover:bg-zinc-50"
+            >
+              {isGitHubRepo && (
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                  class="h-4 w-4 shrink-0"
+                  aria-hidden="true"
+                >
+                  <path d="M12 .9a11.1 11.1 0 0 0-3.51 21.63c.56.1.76-.24.76-.54v-2.1c-3.1.68-3.76-1.32-3.76-1.32-.5-1.3-1.24-1.65-1.24-1.65-1.01-.7.08-.69.08-.69 1.12.08 1.71 1.15 1.71 1.15 1 .1.9 1.76 3.26 1.33.1-.73.39-1.23.71-1.51-2.48-.28-5.09-1.24-5.09-5.53 0-1.22.44-2.22 1.15-3-.12-.28-.5-1.42.11-2.96 0 0 .94-.3 3.05 1.14a10.6 10.6 0 0 1 5.55 0c2.11-1.44 3.05-1.14 3.05-1.14.61 1.54.23 2.68.11 2.96.72.78 1.15 1.78 1.15 3 0 4.3-2.61 5.25-5.1 5.52.4.35.75 1.03.75 2.08v3.1c0 .3.2.65.77.54A11.1 11.1 0 0 0 12 .9Z" />
+                </svg>
+              )}
+              <span>{data.repoLabel}</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+          )}
+
+          <a
+            href={data.contactUrl}
+            target={isExternalContact ? "_blank" : undefined}
+            rel={isExternalContact ? "noopener noreferrer" : undefined}
+            class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700"
+          >
+            <span>{data.contactLabel}</span>
+            <span aria-hidden="true">→</span>
+          </a>
+        </div>
+      </aside>
+    </div>
+
+    <!-- TAUTAN ARTIKEL / TUTORIAL TERKAIT -->
+    {data.relatedPost && (
+      <div class="mx-auto mt-10 max-w-6xl">
+        <div class="flex flex-col items-start justify-between gap-5 rounded-2xl border border-cyan-200 bg-cyan-50/50 p-6 sm:flex-row sm:items-center sm:p-8">
+          <div class="max-w-2xl">
+            <p class="font-mono text-xs font-semibold uppercase tracking-wider text-cyan-700">
+              // {data.relatedPost.eyebrow}
+            </p>
+            <h2 class="mt-2 text-xl font-bold tracking-tight text-zinc-950">
+              {data.relatedPost.title}
+            </h2>
+            <p class="mt-2 text-sm leading-6 text-zinc-600">
+              {data.relatedPost.desc}
+            </p>
+          </div>
+          <a
+            href={data.relatedPost.ctaUrl}
+            target={isExternalRelated ? "_blank" : undefined}
+            rel={isExternalRelated ? "noopener noreferrer" : undefined}
+            class="inline-flex shrink-0 items-center gap-2 rounded-xl bg-zinc-950 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-cyan-700"
+          >
+            <span>{data.relatedPost.ctaLabel}</span>
+            <span aria-hidden="true">{isExternalRelated ? "↗" : "→"}</span>
+          </a>
+        </div>
+      </div>
+    )}
+  </section>
+</BaseLayout>

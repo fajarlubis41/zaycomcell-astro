@@ -1,0 +1,62 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+const title = "Halaman Tidak Ditemukan (404) | Zaycomcell";
+const description =
+  "Maaf, halaman yang kamu cari tidak ditemukan atau sudah dipindahkan. Jelajahi artikel blog, proyek coding, atau kembali ke beranda Zaycomcell.";
+---
+
+<BaseLayout title={title} description={description} noindex={true}>
+  <section class="relative isolate flex min-h-[70vh] items-center overflow-hidden bg-white grid-bg-light px-5 pb-20 pt-32 sm:pt-40 lg:px-8">
+    <div class="pointer-events-none absolute -top-20 right-1/4 -z-10 h-72 w-72 rounded-full bg-cyan-100/50 blur-3xl"></div>
+    <div class="pointer-events-none absolute bottom-0 left-0 -z-10 h-64 w-64 rounded-full bg-emerald-100/40 blur-3xl"></div>
+
+    <div class="reveal mx-auto max-w-2xl text-center">
+      <p class="mb-3 font-mono text-xs font-semibold uppercase tracking-wider text-cyan-700">
+        // Error 404 · Not Found
+      </p>
+
+      <h1 class="text-5xl font-extrabold tracking-tight text-zinc-950 sm:text-7xl">
+        <span class="gradient-text">404</span>
+      </h1>
+
+      <h2 class="mt-4 text-2xl font-bold tracking-tight text-zinc-950 sm:text-3xl">
+        Halaman tidak ditemukan
+      </h2>
+
+      <p class="mx-auto mt-4 max-w-lg leading-7 text-zinc-600">
+        Alamat yang kamu buka mungkin salah ketik, sudah dihapus, atau telah dipindahkan ke URL baru.
+      </p>
+
+      <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
+        <a
+          href="/"
+          class="inline-flex items-center gap-2 rounded-xl bg-zinc-950 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-cyan-700"
+        >
+          <span aria-hidden="true">←</span> Kembali ke Beranda
+        </a>
+
+        <a
+          href="/blog/"
+          class="inline-flex items-center gap-2 rounded-xl border border-zinc-300 bg-white px-5 py-2.5 text-sm font-semibold text-zinc-800 transition hover:border-cyan-400 hover:text-cyan-700"
+        >
+          Jelajahi Blog <span aria-hidden="true">→</span>
+        </a>
+
+        <a
+          href="/projects/"
+          class="inline-flex items-center gap-2 rounded-xl border border-zinc-300 bg-white px-5 py-2.5 text-sm font-semibold text-zinc-800 transition hover:border-cyan-400 hover:text-cyan-700"
+        >
+          Lihat Proyek <span aria-hidden="true">→</span>
+        </a>
+      </div>
+
+      <p class="mt-8 text-sm text-zinc-500">
+        Butuh bantuan servis HP, laptop, atau info proyek?{" "}
+        <a href="/contact/" class="font-semibold text-cyan-700 transition hover:text-cyan-900">
+          Hubungi Zaycomcell
+        </a>
+      </p>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,279 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+const title = "Tentang Zaycomcell | Fajar Lubis";
+const description =
+  "Kenali Fajar Lubis, teknisi HP dan laptop sekaligus pengembang website & aplikasi di balik Zaycomcell. Simak bidang keahlian, blog, dan proyeknya.";
+
+const siteURL = Astro.site ?? new URL("https://zaycomcell.com");
+const pageURL = new URL("/about/", siteURL).href;
+const photoPath = "/assets/fajar-lubis.jpeg";
+const photoURL = new URL(photoPath, siteURL).href;
+const photoAlt = "Fajar Lubis, teknisi HP dan laptop serta pengembang aplikasi di Zaycomcell";
+
+const activities = [
+  {
+    code: "01 / HARDWARE",
+    title: "Servis HP & Laptop",
+    desc: "Berbagi pengalaman perbaikan perangkat, troubleshooting, tips perawatan, serta informasi seputar masalah HP dan laptop.",
+    accent: "cyan",
+  },
+  {
+    code: "02 / SOFTWARE",
+    title: "Programming & Development",
+    desc: "Mengembangkan website, aplikasi, dan sistem digital untuk kebutuhan bisnis, organisasi, serta berbagai proyek teknologi.",
+    accent: "emerald",
+  },
+];
+
+const aboutSchema = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "AboutPage",
+      "@id": `${pageURL}#webpage`,
+      url: pageURL,
+      name: title,
+      description,
+      inLanguage: "id-ID",
+      isPartOf: {
+        "@type": "WebSite",
+        "@id": "https://zaycomcell.com/#website",
+      },
+      mainEntity: {
+        "@id": `${pageURL}#person`,
+      },
+    },
+    {
+      "@type": "Person",
+      "@id": `${pageURL}#person`,
+      name: "Fajar Lubis",
+      url: pageURL,
+      image: photoURL,
+      jobTitle: "Teknisi HP & Laptop serta Pengembang Aplikasi",
+      description,
+      knowsAbout: [
+        "Servis HP",
+        "Servis Laptop",
+        "Troubleshooting Hardware",
+        "Python",
+        "Web Development",
+      ],
+      worksFor: {
+        "@type": "Organization",
+        "@id": "https://zaycomcell.com/#organization",
+        name: "Zaycomcell",
+        url: new URL("/", siteURL).href,
+      },
+      sameAs: [
+        "https://github.com/fajarlubis41",
+        "https://www.tiktok.com/@zaycomcell",
+      ],
+    },
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        {
+          "@type": "ListItem",
+          position: 1,
+          name: "Beranda",
+          item: new URL("/", siteURL).href,
+        },
+        {
+          "@type": "ListItem",
+          position: 2,
+          name: "Tentang",
+          item: pageURL,
+        },
+      ],
+    },
+  ],
+};
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  image={photoPath}
+  imageAlt={photoAlt}
+>
+  <script
+    type="application/ld+json"
+    slot="head"
+    is:inline
+    set:html={JSON.stringify(aboutSchema).replace(/</g, "\\u003c")}
+  />
+
+  <!-- =========================================
+       PROFILE / HERO
+       ========================================= -->
+  <section class="relative isolate overflow-hidden border-b border-zinc-200 bg-white grid-bg-light px-5 pb-16 pt-32 sm:pt-40 lg:px-8 lg:pb-24">
+    <div class="pointer-events-none absolute -top-20 right-1/4 -z-10 h-72 w-72 rounded-full bg-cyan-100/50 blur-3xl"></div>
+    <div class="pointer-events-none absolute bottom-0 left-0 -z-10 h-64 w-64 rounded-full bg-emerald-100/40 blur-3xl"></div>
+
+    <div class="mx-auto max-w-5xl">
+      <nav aria-label="Breadcrumb" class="reveal mb-8 flex items-center gap-1.5 text-xs text-zinc-500">
+        <a href="/" class="transition hover:text-cyan-700">Beranda</a>
+        <span aria-hidden="true">/</span>
+        <span class="text-zinc-700" aria-current="page">Tentang</span>
+      </nav>
+
+      <div class="grid items-center gap-12 md:grid-cols-[0.85fr_1.15fr] md:gap-14">
+        <!-- Foto Profil -->
+        <div class="reveal flex justify-center md:justify-start">
+          <div class="relative">
+            <div class="absolute -inset-2 rounded-3xl bg-gradient-to-br from-cyan-200/60 via-transparent to-emerald-200/60 blur-lg" aria-hidden="true"></div>
+            <div class="relative overflow-hidden rounded-2xl border border-zinc-200 bg-white p-2 shadow-xl shadow-zinc-200/70">
+              <img
+                src={photoPath}
+                alt={photoAlt}
+                width="288"
+                height="288"
+                loading="eager"
+                fetchpriority="high"
+                decoding="async"
+                class="h-64 w-64 rounded-xl object-cover sm:h-72 sm:w-72"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- Intro -->
+        <div class="reveal">
+          <p class="mb-3 font-mono text-xs font-semibold uppercase tracking-wider text-cyan-700">
+            // About Me
+          </p>
+
+          <h1 class="text-3xl font-extrabold tracking-tight text-zinc-950 sm:text-4xl lg:text-5xl">
+            Halo, Saya <span class="gradient-text">Fajar Lubis</span>
+          </h1>
+
+          <p class="mt-6 leading-7 text-zinc-600 sm:text-lg sm:leading-8">
+            Saya adalah orang di balik <strong class="font-semibold text-zinc-900">Zaycomcell</strong>,
+            sebuah ruang untuk berbagi pengalaman, karya, dan informasi seputar teknologi.
+          </p>
+
+          <p class="mt-4 leading-7 text-zinc-600">
+            Saya memiliki ketertarikan pada dunia servis HP dan laptop, pemrograman, serta
+            pengembangan aplikasi dan website. Melalui Zaycomcell, saya menggabungkan pengalaman
+            teknisi dengan proses belajar dan berkarya di dunia software.
+          </p>
+
+          <div class="mt-7 flex flex-wrap gap-2.5 text-xs font-semibold">
+            <span class="rounded-full border border-cyan-200 bg-cyan-50 px-3 py-1 text-cyan-800">
+              Hardware Technician
+            </span>
+            <span class="rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-emerald-800">
+              Web & App Developer
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================
+       BIDANG KEGIATAN
+       ========================================= -->
+  <section aria-labelledby="focus-heading" class="bg-zinc-50 px-5 py-16 lg:px-8 lg:py-20">
+    <div class="mx-auto max-w-5xl">
+      <div class="reveal mb-10">
+        <p class="mb-2 font-mono text-xs font-semibold uppercase tracking-wider text-cyan-700">
+          // Focus Areas
+        </p>
+        <h2 id="focus-heading" class="text-2xl font-bold tracking-tight text-zinc-950 sm:text-3xl">
+          Bidang Kegiatan
+        </h2>
+      </div>
+
+      <div class="grid gap-6 md:grid-cols-2">
+        {activities.map((item, idx) => (
+          <article class="reveal rounded-2xl border border-zinc-200 bg-white p-7 transition duration-200 hover:-translate-y-1 hover:border-zinc-300 hover:shadow-lg hover:shadow-zinc-200/60">
+            <div
+              class={`mb-5 flex h-12 w-12 items-center justify-center rounded-xl border ${
+                item.accent === "cyan"
+                  ? "border-cyan-200/80 bg-cyan-50 text-cyan-700"
+                  : "border-emerald-200/80 bg-emerald-50 text-emerald-700"
+              }`}
+            >
+              {idx === 0 ? (
+                <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="7" y="2" width="10" height="20" rx="2.5" />
+                  <path stroke-linecap="round" d="M11 18h2" />
+                </svg>
+              ) : (
+                <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M8 9l3 3-3 3m5 0h3M4 6a2 2 0 012-2h12a2 2 0 012 2v12a2 2 0 01-2 2H6a2 2 0 01-2-2V6z" />
+                </svg>
+              )}
+            </div>
+
+            <p
+              class={`mb-2 font-mono text-xs font-semibold ${
+                item.accent === "cyan" ? "text-cyan-700" : "text-emerald-700"
+              }`}
+            >
+              {item.code}
+            </p>
+            <h3 class="text-xl font-bold text-zinc-950">{item.title}</h3>
+            <p class="mt-3 text-sm leading-7 text-zinc-600">{item.desc}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================
+       BLOG & PROYEK
+       ========================================= -->
+  <section aria-labelledby="writing-heading" class="border-t border-zinc-200 bg-white px-5 py-16 lg:px-8 lg:py-20">
+    <div class="mx-auto max-w-5xl">
+      <div class="reveal max-w-2xl">
+        <p class="mb-2 font-mono text-xs font-semibold uppercase tracking-wider text-cyan-700">
+          // Writing & Builds
+        </p>
+        <h2 id="writing-heading" class="text-2xl font-bold tracking-tight text-zinc-950 sm:text-3xl">
+          Blog dan Proyek
+        </h2>
+        <p class="mt-4 leading-7 text-zinc-600">
+          Di website ini, kamu bisa menemukan artikel tutorial, pengalaman servis, dokumentasi
+          proyek, dan berbagai informasi teknologi yang saya bagikan.
+        </p>
+
+        <div class="mt-7 flex flex-wrap gap-3.5">
+          <a
+            href="/blog/"
+            class="inline-flex items-center gap-2 rounded-xl bg-zinc-950 px-5 py-3 text-sm font-semibold text-white transition hover:bg-cyan-700"
+          >
+            Kunjungi Blog <span aria-hidden="true">→</span>
+          </a>
+          <a
+            href="/projects/"
+            class="inline-flex items-center gap-2 rounded-xl border border-zinc-300 bg-white px-5 py-3 text-sm font-semibold text-zinc-800 transition hover:border-zinc-400 hover:bg-zinc-50"
+          >
+            Lihat Proyek <span aria-hidden="true">→</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- =========================================
+           CTA KONTAK
+           ========================================= -->
+      <div class="reveal mt-16 flex flex-col items-start justify-between gap-6 rounded-2xl border border-zinc-200 bg-zinc-50 p-7 sm:flex-row sm:items-center sm:p-9">
+        <div class="max-w-xl">
+          <h2 class="text-2xl font-bold tracking-tight text-zinc-950">Hubungi Saya</h2>
+          <p class="mt-2 text-sm leading-6 text-zinc-600 sm:text-base">
+            Untuk pertanyaan, kerja sama, atau informasi layanan, silakan kunjungi halaman kontak.
+          </p>
+        </div>
+
+        <a
+          href="/contact/"
+          class="inline-flex shrink-0 items-center gap-2 rounded-xl bg-emerald-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-emerald-700"
+        >
+          Halaman Kontak <span aria-hidden="true">→</span>
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

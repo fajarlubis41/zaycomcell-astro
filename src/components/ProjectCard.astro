@@ -1,0 +1,204 @@
+---
+import type { CollectionEntry } from "astro:content";
+
+interface Props {
+  project: CollectionEntry<"projects">;
+}
+
+const { project } = Astro.props;
+const data = project.data;
+
+const accentMap = {
+  cyan: {
+    badge: "bg-cyan-50 text-cyan-700 ring-cyan-200/70",
+    btnHover: "hover:bg-cyan-700",
+  },
+  emerald: {
+    badge: "bg-emerald-50 text-emerald-700 ring-emerald-200/70",
+    btnHover: "hover:bg-emerald-700",
+  },
+  amber: {
+    badge: "bg-amber-50 text-amber-800 ring-amber-200/80",
+    btnHover: "hover:bg-amber-600",
+  },
+  violet: {
+    badge: "bg-violet-50 text-violet-700 ring-violet-200/70",
+    btnHover: "hover:bg-violet-700",
+  },
+};
+
+const style = accentMap[data.accent];
+const detailUrl = `/projects/${project.id}/`;
+const summaryText = data.summary ?? data.description;
+const imageAlt = data.imageAlt ?? `Preview ${data.title}`;
+---
+
+<article class="reveal flex flex-col overflow-hidden rounded-2xl border border-zinc-200 bg-white transition duration-200 hover:-translate-y-1 hover:border-zinc-300 hover:shadow-lg hover:shadow-zinc-200/70">
+  <!-- PREVIEW ATAS -->
+  {data.previewImage ? (
+    <a href={detailUrl} class="block overflow-hidden border-b border-zinc-200 bg-zinc-100">
+      <img
+        src={data.previewImage}
+        alt={imageAlt}
+        width="1200"
+        height="675"
+        loading="lazy"
+        decoding="async"
+        class="h-52 w-full object-cover transition duration-300 hover:scale-[1.02]"
+      />
+    </a>
+  ) : data.preview === "skor-pencak-silat" ? (
+    <div class="border-b border-zinc-200 bg-zinc-950 p-5">
+      <div class="rounded-xl border border-zinc-800 bg-zinc-900/70 p-4">
+        <div class="mb-3 flex items-center justify-between gap-2">
+          <span class="font-mono text-[10px] font-semibold text-cyan-300">LIVE SCORING</span>
+          <span class="inline-flex items-center gap-1.5 text-[10px] text-emerald-300">
+            <span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+            Real-time
+          </span>
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="rounded-lg border border-cyan-500/25 bg-cyan-500/10 p-3">
+            <p class="text-[10px] font-medium text-zinc-400">BIRU</p>
+            <p class="mt-1 text-2xl font-bold text-cyan-300">--</p>
+          </div>
+          <div class="rounded-lg border border-red-500/25 bg-red-500/10 p-3">
+            <p class="text-[10px] font-medium text-zinc-400">MERAH</p>
+            <p class="mt-1 text-2xl font-bold text-red-300">--</p>
+          </div>
+        </div>
+        <div class="mt-2.5 flex items-center justify-between rounded-lg border border-white/5 bg-zinc-950/60 px-3 py-2">
+          <span class="text-[10px] text-zinc-400">Display preview</span>
+          <span class="font-mono text-[10px] text-cyan-300">Socket.io</span>
+        </div>
+      </div>
+    </div>
+  ) : data.preview === "inventory" ? (
+    <div class="border-b border-zinc-200 bg-zinc-100 p-5">
+      <div class="rounded-xl border border-zinc-200 bg-white p-4 shadow-sm">
+        <div class="mb-3 flex items-center justify-between gap-2">
+          <span class="font-mono text-[10px] font-semibold text-emerald-700">INVENTORY / QC</span>
+          <span class="text-[10px] text-zinc-500">Dashboard</span>
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <div class="rounded-lg border border-zinc-200 bg-zinc-50 p-2.5">
+            <p class="text-[9px] font-semibold text-zinc-500">ITEMS</p>
+            <p class="mt-1 text-lg font-bold text-zinc-900">--</p>
+          </div>
+          <div class="rounded-lg border border-emerald-200/80 bg-emerald-50/70 p-2.5">
+            <p class="text-[9px] font-semibold text-emerald-700">PASS</p>
+            <p class="mt-1 text-lg font-bold text-emerald-700">--</p>
+          </div>
+          <div class="rounded-lg border border-amber-200/80 bg-amber-50/70 p-2.5">
+            <p class="text-[9px] font-semibold text-amber-700">PEND</p>
+            <p class="mt-1 text-lg font-bold text-amber-700">--</p>
+          </div>
+        </div>
+        <div class="mt-2.5 space-y-1.5">
+          <div class="flex items-center gap-2 rounded-lg border border-zinc-200/80 bg-zinc-50 px-2.5 py-2">
+            <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+            <div class="h-1.5 flex-1 rounded bg-zinc-200"></div>
+            <span class="text-[9px] font-medium text-zinc-500">Stock</span>
+          </div>
+          <div class="flex items-center gap-2 rounded-lg border border-zinc-200/80 bg-zinc-50 px-2.5 py-2">
+            <span class="h-1.5 w-1.5 rounded-full bg-amber-500"></span>
+            <div class="h-1.5 w-2/3 rounded bg-zinc-200"></div>
+            <span class="text-[9px] font-medium text-zinc-500">QC</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  ) : data.preview === "kasir-python" ? (
+    <div class="border-b border-zinc-200 bg-zinc-950 p-5">
+      <div class="overflow-hidden rounded-xl border border-zinc-800 bg-zinc-900/70">
+        <div class="flex items-center justify-between border-b border-zinc-800 px-3.5 py-2">
+          <div class="flex items-center gap-1.5" aria-hidden="true">
+            <span class="h-2 w-2 rounded-full bg-red-400"></span>
+            <span class="h-2 w-2 rounded-full bg-amber-400"></span>
+            <span class="h-2 w-2 rounded-full bg-emerald-400"></span>
+          </div>
+          <span class="font-mono text-[10px] text-zinc-400">kasir.py</span>
+        </div>
+        <div class="space-y-1.5 p-3.5 font-mono text-[11px] leading-relaxed">
+          <p class="text-amber-300">$ python kasir.py</p>
+          <p class="font-semibold text-white">=== APLIKASI KASIR ===</p>
+          <p class="text-zinc-400"><span class="text-emerald-300">[1]</span> Tambah Produk</p>
+          <p class="text-zinc-400"><span class="text-emerald-300">[2]</span> Lihat Produk</p>
+          <p class="text-zinc-400"><span class="text-emerald-300">[3]</span> Transaksi</p>
+          <p class="border-t border-zinc-800 pt-1.5 text-cyan-300">
+            Pilih menu: <span class="animate-pulse text-white">_</span>
+          </p>
+        </div>
+      </div>
+    </div>
+  ) : data.preview === "kasir-pro-v3" ? (
+    <div class="border-b border-zinc-200 bg-zinc-100 p-5">
+      <div class="overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-sm">
+        <div class="border-b border-zinc-200 bg-zinc-50 px-3.5 py-2 font-mono text-[10px] font-semibold text-cyan-700">
+          KASIR-PRO V3 // DESKTOP POS
+        </div>
+        <div class="grid grid-cols-2 gap-2 p-3.5">
+          <div class="rounded-lg border border-zinc-200 bg-zinc-50 p-2.5">
+            <p class="text-[9px] font-semibold text-zinc-500">TRANSAKSI</p>
+            <p class="mt-1 text-lg font-bold text-cyan-700">28</p>
+          </div>
+          <div class="rounded-lg border border-zinc-200 bg-zinc-50 p-2.5">
+            <p class="text-[9px] font-semibold text-zinc-500">PRODUK</p>
+            <p class="mt-1 text-lg font-bold text-cyan-700">15</p>
+          </div>
+          <div class="col-span-2 rounded-lg border border-emerald-200/80 bg-emerald-50/70 px-3 py-2">
+            <p class="text-[9px] font-semibold text-emerald-700">TOTAL PENJUALAN</p>
+            <p class="mt-0.5 text-base font-bold text-emerald-800">Rp6.750.000</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  ) : (
+    <div class="flex h-44 items-center justify-center border-b border-zinc-200 bg-zinc-950 p-6">
+      <span class="font-mono text-sm font-semibold text-cyan-300">
+        // {data.code ?? "PROJECT"}
+      </span>
+    </div>
+  )}
+
+  <!-- ISI KARTU -->
+  <div class="flex flex-1 flex-col p-6">
+    <div class="mb-3.5 flex flex-wrap items-center gap-2">
+      {data.tech.map((item) => (
+        <span class={`rounded-md px-2.5 py-1 text-xs font-semibold ring-1 ${style.badge}`}>
+          {item}
+        </span>
+      ))}
+    </div>
+
+    <h3 class="text-lg font-bold leading-snug text-zinc-950 sm:text-xl">
+      <a href={detailUrl} class="transition hover:text-cyan-700">
+        {data.title}
+      </a>
+    </h3>
+
+    <p class="mt-2.5 line-clamp-3 text-sm leading-6 text-zinc-600">
+      {summaryText}
+    </p>
+
+    <div class="mt-auto flex flex-wrap gap-2.5 pt-5">
+      <a
+        href={detailUrl}
+        class={`inline-flex items-center gap-2 rounded-xl bg-zinc-950 px-4 py-2.5 text-sm font-semibold text-white transition ${style.btnHover}`}
+      >
+        Lihat Detail <span aria-hidden="true">→</span>
+      </a>
+
+      {data.demoUrl && (
+        <a
+          href={data.demoUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-1.5 rounded-xl border border-zinc-300 bg-white px-4 py-2.5 text-sm font-semibold text-zinc-800 transition hover:border-emerald-500 hover:text-emerald-700"
+        >
+          Demo <span aria-hidden="true">↗</span>
+        </a>
+      )}
+    </div>
+  </div>
+</article>

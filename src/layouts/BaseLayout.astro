@@ -1,0 +1,371 @@
+---
+import "../styles/global.css"; // Hapus baris ini jika belum punya global.css terpisah
+
+interface Props {
+  title?: string;
+  description?: string;
+  image?: string;
+  imageAlt?: string;
+  type?: "website" | "article";
+  pubDate?: Date;
+  updatedDate?: Date;
+  noindex?: boolean;
+}
+
+const {
+  title = "Zaycomcell | Hardware Meets Code",
+  description = "Zaycomcell menyediakan jasa servis HP, laptop, optimasi software, dan pengembangan aplikasi berbasis web.",
+  image,
+  imageAlt,
+  type = "website",
+  pubDate,
+  updatedDate,
+  noindex = false,
+} = Astro.props;
+
+const siteOrigin = Astro.site ?? new URL("https://zaycomcell.com");
+const normalizedPath = Astro.url.pathname.endsWith("/")
+  ? Astro.url.pathname
+  : `${Astro.url.pathname}/`;
+const canonicalURL = new URL(normalizedPath, siteOrigin).toString();
+const ogImageURL = image ? new URL(image, siteOrigin).toString() : undefined;
+const modifiedDate = updatedDate ?? pubDate;
+const isHome = normalizedPath === "/";
+const showDefaultSchema = isHome && !Astro.slots.has("head");
+
+const currentYear = new Date().getFullYear();
+
+const navLinks = [
+  { label: "Home", href: "/#home" },
+  { label: "Services", href: "/#services" },
+  { label: "Coding Projects", href: "/#projects" },
+  { label: "Contact", href: "/#contact" },
+];
+
+const defaultSchema = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://zaycomcell.com/#website",
+      name: "Zaycomcell",
+      url: "https://zaycomcell.com/",
+      inLanguage: "id-ID",
+    },
+    {
+      "@type": "ProfessionalService",
+      "@id": "https://zaycomcell.com/#organization",
+      name: "Zaycomcell",
+      url: "https://zaycomcell.com/",
+      logo: "https://zaycomcell.com/assets/logo-zaycomcell.png",
+      description:
+        "Jasa servis HP, laptop, optimasi software, dan pengembangan aplikasi berbasis web.",
+      telephone: "+6289521500421",
+      sameAs: [
+        "https://github.com/fajarlubis41",
+        "https://www.tiktok.com/@zaycomcell",
+      ],
+    },
+  ],
+};
+---
+
+<!doctype html>
+<html lang="id" class="scroll-smooth">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#fafafa" />
+
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta
+      name="robots"
+      content={noindex
+        ? "noindex, follow"
+        : "index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"}
+    />
+    {!noindex && <link rel="canonical" href={canonicalURL} />}
+    <link rel="sitemap" href="/sitemap-index.xml" />
+
+    <!-- Open Graph -->
+    <meta property="og:locale" content="id_ID" />
+    <meta property="og:type" content={type} />
+    <meta property="og:url" content={canonicalURL} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:site_name" content="Zaycomcell" />
+    {ogImageURL && <meta property="og:image" content={ogImageURL} />}
+    {ogImageURL && imageAlt && (
+      <meta property="og:image:alt" content={imageAlt} />
+    )}
+    {type === "article" && pubDate && (
+      <meta property="article:published_time" content={pubDate.toISOString()} />
+    )}
+    {type === "article" && modifiedDate && (
+      <meta
+        property="article:modified_time"
+        content={modifiedDate.toISOString()}
+      />
+    )}
+
+    <!-- Twitter / X -->
+    <meta
+      name="twitter:card"
+      content={ogImageURL ? "summary_large_image" : "summary"}
+    />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    {ogImageURL && <meta name="twitter:image" content={ogImageURL} />}
+    {ogImageURL && imageAlt && (
+      <meta name="twitter:image:alt" content={imageAlt} />
+    )}
+
+    <!-- Favicon Zaycomcell (simpan di public/assets/) -->
+    <link rel="icon" href="/assets/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="96x96" href="/assets/favicon-96x96.png" />
+    <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+
+    <!-- Font Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Structured Data -->
+    {showDefaultSchema && (
+      <script
+        type="application/ld+json"
+        is:inline
+        set:html={JSON.stringify(defaultSchema)}
+      />
+    )}
+    <slot name="head" />
+  </head>
+
+  <body class="bg-zinc-50 font-sans text-zinc-900 antialiased overflow-x-hidden selection:bg-cyan-200/70 selection:text-zinc-950">
+    <!-- =========================================
+         NAVIGATION BAR
+         ========================================= -->
+    <header class="fixed inset-x-0 top-0 z-50 border-b border-zinc-200/80 bg-white/85 backdrop-blur-lg">
+      <nav
+        class="mx-auto flex max-w-7xl items-center justify-between px-5 py-3.5 lg:px-8"
+        aria-label="Navigasi utama"
+      >
+        <!-- Logo menyatu natural di latar terang -->
+        <a href="/#home" class="flex items-center gap-3" aria-label="Zaycomcell Home">
+          <span class="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-zinc-200/80 bg-white p-1">
+            <img
+              src="/assets/logo-zaycomcell.png"
+              alt="Logo Zaycomcell"
+              class="h-full w-full object-contain"
+              width="40"
+              height="40"
+            />
+          </span>
+          <span class="text-lg font-extrabold tracking-tight text-zinc-950">
+            Zaycom<span class="text-cyan-600">cell</span>
+          </span>
+        </a>
+
+        <!-- Menu Desktop -->
+        <div class="hidden items-center gap-7 text-sm font-medium text-zinc-600 md:flex">
+          {navLinks.map((link) => (
+            <a href={link.href} class="transition-colors hover:text-zinc-950">
+              {link.label}
+            </a>
+          ))}
+          <a
+            href="/blog/"
+            class="inline-flex items-center gap-1 transition-colors hover:text-cyan-700"
+          >
+            Blog <span aria-hidden="true" class="text-xs">↗</span>
+          </a>
+          <a
+            href="https://github.com/fajarlubis41"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 bg-zinc-950 px-4 py-2 text-white transition hover:bg-zinc-800"
+          >
+            GitHub <span aria-hidden="true" class="text-xs opacity-75">↗</span>
+          </a>
+        </div>
+
+        <!-- Tombol Menu Mobile -->
+        <button
+          id="menu-toggle"
+          type="button"
+          class="rounded-lg border border-zinc-200 bg-white p-2 text-zinc-700 transition hover:bg-zinc-100 md:hidden"
+          aria-label="Buka menu navigasi"
+          aria-expanded="false"
+          aria-controls="mobile-menu"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            width="22"
+            height="22"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+          >
+            <path d="M4 7h16M4 12h16M4 17h16" />
+          </svg>
+        </button>
+      </nav>
+
+      <!-- Menu Mobile -->
+      <div
+        id="mobile-menu"
+        class="hidden border-t border-zinc-200 bg-white px-5 py-4 md:hidden"
+      >
+        <div class="flex flex-col gap-1 text-sm font-medium text-zinc-700">
+          {navLinks.map((link) => (
+            <a
+              href={link.href}
+              class="mobile-link rounded-lg px-3 py-2.5 transition hover:bg-zinc-100 hover:text-zinc-950"
+            >
+              {link.label}
+            </a>
+          ))}
+          <a
+            href="/blog/"
+            class="mobile-link rounded-lg px-3 py-2.5 transition hover:bg-zinc-100 hover:text-cyan-700"
+          >
+            Blog <span aria-hidden="true">↗</span>
+          </a>
+          <a
+            href="https://github.com/fajarlubis41"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="mt-2 inline-flex items-center justify-center gap-1.5 rounded-lg bg-zinc-950 px-4 py-2.5 text-white"
+          >
+            GitHub <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <slot />
+    </main>
+
+    <!-- =========================================
+         FOOTER
+         ========================================= -->
+    <footer class="border-t border-zinc-200 bg-white px-5 py-10 lg:px-8">
+      <div class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-6 sm:flex-row">
+        <div class="flex flex-col items-center gap-1.5 sm:items-start">
+          <a href="/#home" class="text-lg font-extrabold tracking-tight text-zinc-950">
+            Zaycom<span class="text-cyan-600">cell</span><span class="text-emerald-500">.</span>
+          </a>
+          <p class="text-center text-xs text-zinc-500 sm:text-left">
+            © {currentYear} Zaycomcell. Built with curiosity, code, and a passion for technology.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm font-medium text-zinc-600">
+          <a href="/about/" class="transition hover:text-cyan-700">Tentang</a>
+          <a href="/contact/" class="transition hover:text-cyan-700">Kontak</a>
+          <a href="/privacy-policy/" class="transition hover:text-cyan-700">Kebijakan Privasi</a>
+          <a href="/blog/" class="transition hover:text-cyan-700">Blog</a>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      const menuToggle = document.getElementById("menu-toggle");
+      const mobileMenu = document.getElementById("mobile-menu");
+
+      if (menuToggle && mobileMenu) {
+        menuToggle.addEventListener("click", () => {
+          const isOpening = mobileMenu.classList.contains("hidden");
+          mobileMenu.classList.toggle("hidden", !isOpening);
+          menuToggle.setAttribute("aria-expanded", String(isOpening));
+          menuToggle.setAttribute(
+            "aria-label",
+            isOpening ? "Tutup menu navigasi" : "Buka menu navigasi"
+          );
+        });
+
+        document.querySelectorAll(".mobile-link").forEach((link) => {
+          link.addEventListener("click", () => {
+            mobileMenu.classList.add("hidden");
+            menuToggle.setAttribute("aria-expanded", "false");
+            menuToggle.setAttribute("aria-label", "Buka menu navigasi");
+          });
+        });
+      }
+
+      const revealElements = document.querySelectorAll(".reveal");
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      if ("IntersectionObserver" in window && !reduceMotion) {
+        const revealObserver = new IntersectionObserver(
+          (entries, observer) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add("is-visible");
+                observer.unobserve(entry.target);
+              }
+            });
+          },
+          { threshold: 0.1 }
+        );
+        revealElements.forEach((el) => revealObserver.observe(el));
+      } else {
+        revealElements.forEach((el) => el.classList.add("is-visible"));
+      }
+    </script>
+
+    <style is:global>
+      :root {
+        color-scheme: light;
+      }
+
+      body {
+        font-family: "Inter", system-ui, -apple-system, sans-serif;
+      }
+
+      .font-mono {
+        font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+      }
+
+      .grid-bg-light {
+        background-image:
+          linear-gradient(rgba(24, 24, 27, 0.035) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(24, 24, 27, 0.035) 1px, transparent 1px);
+        background-size: 40px 40px;
+      }
+
+      .gradient-text {
+        background: linear-gradient(110deg, #0891b2, #059669);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+
+      .reveal {
+        opacity: 0;
+        transform: translateY(16px);
+        transition: opacity 0.55s ease, transform 0.55s ease;
+      }
+
+      .reveal.is-visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .reveal {
+          opacity: 1;
+          transform: none;
+        }
+      }
+    </style>
+  </body>
+</html>
