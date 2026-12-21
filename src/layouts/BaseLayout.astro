@@ -147,6 +147,17 @@ const defaultSchema = {
         set:html={JSON.stringify(defaultSchema)}
       />
     )}
+
+    <!-- Google AdSense (tidak dimuat pada halaman noindex seperti 404) -->
+    {!noindex && (
+      <script
+        is:inline
+        async
+        src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2883180886463996"
+        crossorigin="anonymous"
+      ></script>
+    )}
+
     <slot name="head" />
   </head>
 
