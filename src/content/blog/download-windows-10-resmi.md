@@ -1,119 +1,63 @@
 ---
 title: "Cara Download ISO Windows 10 Resmi dari Microsoft"
-description: "Panduan mengunduh ISO Windows 10 dari Microsoft, memakai pilihan ISO langsung atau metode User-Agent di Chrome, plus tips sebelum membuat USB installer."
+seoTitle: "Cara Download ISO Windows 10 Resmi dari Microsoft di Chrome | Zaycomcell"
+description: "Panduan aman mengunduh file ISO Windows 10 langsung dari server resmi Microsoft memakai fitur User-Agent di Chrome DevTools, lengkap dengan tips verifikasi SHA-256 dan langkah selanjutnya."
 pubDate: 2026-11-14
+updatedDate: 2026-12-21
 category: "Komputer"
-tags:
-  - "download iso"
-  - "windows 10"
-  - "resmi microsoft"
-  - "media creation tool"
-  - "chrome devtools"
-  - "user agent"
-  - "firefox mac"
-  - "install ulang"
-  - "rufus"
+tags: ["download iso", "windows 10", "media creation tool", "install ulang"]
 image: "/blog/download-windows-10-resmi/Panduan%20Download%20ISO%20Windows%2010%20Resmi.webp"
+imageAlt: "Panduan mengunduh file ISO Windows 10 langsung dari situs resmi Microsoft"
 draft: false
 ---
 
-Mau instal ulang laptop dan butuh file ISO Windows 10? Kadang halaman Microsoft di Windows lebih menonjolkan Media Creation Tool. Kalau kebutuhanmu hanya menyimpan ISO untuk membuat flashdisk bootable dengan Rufus, ada cara alternatif lewat browser.
+Butuh file **ISO Windows 10** murni untuk membuat flashdisk bootable di Rufus atau dipasang di mesin virtual? Saat dibuka dari browser Windows, halaman resmi Microsoft biasanya hanya menampilkan tombol *Media Creation Tool*. Padahal, dengan sedikit trik pengaturan **User-Agent** bawaan Google Chrome, kamu bisa langsung memunculkan opsi unduhan ISO langsung dari server Microsoft—tanpa perlu repot cari link di situs pihak ketiga yang rawan disisipi modifikasi.
 
-File ISO tetap berguna untuk instalasi ulang, membuat media bootable, atau kebutuhan mesin virtual. Pastikan sumber file selalu Microsoft—jangan mengunduh ISO dari situs yang tidak jelas.
+> **Catatan sebelum mulai:** Microsoft bisa mengubah tampilan atau cara deteksi browser di situsnya sewaktu-waktu. Jika metode ini suatu saat tidak memunculkan tautan ISO, tetap gunakan *Media Creation Tool* resmi Microsoft daripada mengunduh ISO dari sumber yang tidak jelas.
 
-> **Sebelum mulai:** tampilan situs Microsoft bisa berubah sewaktu-waktu, jadi trik ini belum tentu berhasil di setiap kondisi. Pastikan kamu tetap mengunduh file dari Microsoft, bukan dari situs yang tidak jelas.
+## 1. Buka Halaman Unduhan Resmi Microsoft
 
-## 1. Meluncur ke TKP (Situs Resmi Microsoft)
+Buka alamat resmi Microsoft berikut menggunakan Google Chrome:
 
-Pertama-tama, buka dulu halaman unduhan resmi mereka di Chrome:
+[Buka halaman ISO Windows 10 Microsoft ↗](https://www.microsoft.com/software-download/windows10ISO)
 
-[Buka halaman ISO Windows 10 ↗](https://www.microsoft.com/software-download/windows10ISO)
-
-Kalau opsi pilihan edisinya udah langsung muncul, kamu boleh langsung loncat ke langkah pemilihan. Tapi kalau yang keluar malah tombol Media Creation Tool doang, lanjut ke langkah berikutnya, ya!
+Jika pilihan **Select edition** sudah langsung tampil, kamu bisa lompat ke langkah 6. Namun, kalau yang muncul hanya tombol *Media Creation Tool*, ikuti trik berikut.
 
 ![Halaman ISO Resmi Microsoft](/blog/download-windows-10-resmi/Halaman%20ISO%20Resmi%20Microsoft.webp)
 
-## 2. Panggil Panel Sakti: Developer Tools
+## 2. Buka Developer Tools di Chrome
 
-Gak usah panik, kita gak bakal ngoding kok. Cukup tekan tombol `F12` di keyboard kamu.
+Tidak perlu khawatir, kita tidak akan mengubah kode apa pun. Tekan tombol **`F12`** di keyboard untuk membuka panel *Developer Tools* di sisi kanan atau bawah layar. Jika tombol `F12` di laptopmu terkunci tombol fungsi, klik ikon titik tiga di pojok kanan atas Chrome → **More tools** → **Developer tools**.
 
-Nanti bakal muncul panel baru (Developer Tools) di sisi kanan atau bawah layar browser. Kalau tombol F12 di laptopmu gak fungsi, tinggal klik ikon titik tiga di pojok kanan atas Chrome, terus pilih **More tools → Developer tools**. Kalau udah terbuka, klik tab **Network**.
+## 3. Masuk ke Menu Network Conditions
 
-## 3. Cari Menu "Network Conditions"
+Di dalam panel Developer Tools, klik **ikon titik tiga** milik panel kecil tersebut (bukan titik tiga utama Chrome), arahkan ke **More tools**, lalu pilih **Network conditions**. Panel pengaturan baru biasanya muncul di bagian bawah DevTools—cari bagian **User agent**.
 
-Di dalam panel DevTools tadi, cari lagi ikon titik tiga (posisinya ada di pojok kanan atas panel kecil itu, ya—bukan di browser utamanya).
+## 4. Ubah User-Agent ke Firefox — Mac
 
-Arahkan kursor ke **More tools**, lalu pilih **Network conditions**.
+Hilangkan centang pada opsi **Use browser default**, lalu pada menu dropdown di bawahnya pilih **Firefox — Mac** seperti contoh gambar di bawah.
 
-Panel pengaturannya biasanya muncul di bagian paling bawah panel DevTools. Scroll dikit kalau gak kelihatan, terus cari bagian **User agent**.
-
-## 4. Ubah Identitas Browser Jadi Mac
-
-Di bagian **User agent**, hilangkan centang pada tulisan **Use browser default**.
-
-Setelah centangnya hilang, buka daftar pilihan di bawahnya dan pilih **Firefox — Mac**, sama seperti yang terlihat di screenshot.
-
-Sip! Inti triknya ada di sini. Si Chrome bakal pura-pura jadi browser Firefox yang jalan di macOS pas nembak server Microsoft, padahal aslinya kamu tetap pakai Windows biasa.
+Trik ini hanya membuat Chrome memperkenalkan diri sebagai browser non-Windows saat meminta halaman ke server Microsoft, sehingga server menampilkan tautan unduhan ISO langsung. Sistem operasi di komputermu tetap Windows seperti biasa.
 
 ![Pengaturan User-Agent Firefox Mac di Chrome](/blog/download-windows-10-resmi/Pengaturan%20User-Agent%20Firefox%20Mac%20di%20Chrome.webp)
 
-> **Tips kecil:** Biarkan panel DevTools-nya tetap terbuka selama halaman webnya dimuat ulang supaya pengaturan User-Agent tidak berubah kembali.
+> **Tips:** Biarkan panel Developer Tools tetap terbuka sampai proses memilih edisi dan klik unduhan selesai agar identitas *User-Agent* tidak kembali ke default.
 
-## 5. Refresh Halaman dan Lihat Keajaibannya
+## 5. Muat Ulang Halaman
 
-Sekarang, balik lagi ke tab halaman download Microsoft tadi, lalu tekan `Ctrl + R` (atau klik tombol *reload* di browser). Kalau triknya pas, bagian **Select edition** bakal langsung nongol dengan pilihan seperti **Windows 10 (multi-edition ISO)**.
+Kembali ke tab halaman unduhan Microsoft (dengan panel DevTools masih terbuka), lalu tekan **`Ctrl + R`** untuk memuat ulang halaman. Kalau berhasil, sekarang akan tampil pilihan **Select edition**.
 
-## 6. Pilih Edisi Windows yang Tersedia
+## 6. Pilih Edisi, Bahasa, dan Arsitektur
 
-Jika tersedia, pilih **Windows 10 (multi-edition ISO)**, lalu klik **Confirm**. Ikuti instruksi halaman sampai pilihan bahasa dan tautan unduhan ditampilkan.
+1. Pada bagian **Select edition**, pilih **Windows 10 (multi-edition ISO)**, lalu klik **Confirm**.
+2. Pilih bahasa Windows yang kamu butuhkan (umumnya *English* atau *English International* agar mudah mengikuti panduan error), lalu klik **Confirm**.
+3. Pilih versi **64-bit Download** untuk kebanyakan laptop/PC modern. Untuk memastikan tipe sistem perangkatmu, cek lewat **Settings → System → About** pada baris **System type**.
 
-Kalau pilihan ISO tetap tidak muncul, jangan asal mengambil file dari situs lain. Coba muat ulang atau pastikan pengaturannya sudah benar.
+## 7. Unduh dan Pastikan File ISO Tidak Korup
 
-## 7. Tentukan Bahasa dan Arsitektur (32-bit atau 64-bit)
+Simpan file ISO di drive yang ruang kosongnya masih lega (ukurannya beberapa gigabyte). Gunakan koneksi internet yang stabil dan jangan mematikan komputer sampai unduhan selesai penuh.
 
-Kalau diminta, pilih bahasa Windows yang kamu inginkan. Berikutnya, Microsoft akan menampilkan tautan unduhan untuk perangkat 64-bit atau 32-bit.
+Kalau kamu ingin memastikan file ISO tidak terpotong atau rusak selama unduhan, cek nilai hash **SHA-256** lewat PowerShell lalu cocokkan dengan informasi resmi bila tersedia:
 
-Untuk memeriksa tipe sistem laptopmu, buka **Settings → System → About**, lalu lihat bagian **System type**.
-
-## 8. Unduh dan Simpan File ISO
-
-Klik tautan yang sesuai, lalu simpan file ISO di drive yang ruang kosongnya masih lega. Karena ukurannya mencapai beberapa gigabyte, pastikan koneksi internetmu stabil dan jangan matikan komputer sebelum unduhan selesai, ya!
-
-File ISO ini nantinya bisa dipakai untuk membuat USB installer. Jangan lupa cadangkan isi flashdisk terlebih dahulu karena proses pembuatannya bakal menghapus semua file di dalamnya.
-
-## Kalau Misal Triknya Gak Mempan?
-
-- Pastikan alamat yang dibuka benar-benar domain resmi Microsoft.
-- Pastikan opsi *User-Agent* tidak kembali ke pengaturan default.
-- Coba muat ulang halaman setelah mengatur ulang User-Agent.
-- Jika cara ini sudah tidak berfungsi akibat pembaruan dari Microsoft, terpaksa gunakan Media Creation Tool resmi mereka.
-
-> **Info keamanan:** Dukungan umum Windows 10 Home dan Pro sudah berakhir pada 14 Oktober 2025. Perangkat yang tidak menerima pembaruan keamanan reguler tentu berisiko lebih besar. Pertimbangkan untuk beralih ke Windows 11 jika perangkat mendukungnya, atau periksa opsi Extended Security Updates (ESU) jika memenuhi syarat.
->
-> [Halaman resmi Windows 10 ↗](https://www.microsoft.com/software-download/windows10) · [Dukungan Microsoft ↗](https://support.microsoft.com/en-us/windows)
-
-## Pertanyaan yang Sering Ditanyakan
-
-### Apakah cara ini mengubah Windows menjadi macOS?
-
-Tidak sama sekali. Yang diubah cuma identitas browser (User-Agent); sistem operasi di komputermu tetap Windows seperti biasa.
-
-### Apakah file ISO Windows 10 ini gratis?
-
-File instalasinya bisa diunduh langsung secara gratis dari situs Microsoft, tetapi untuk aktivasi tetap mengikuti ketentuan lisensi resmi masing-masing.
-
-### Apakah trik ini bakal selalu berhasil?
-
-Tidak selalu. Microsoft dapat mengubah halaman atau cara mendeteksi browser. Gunakan Media Creation Tool resmi jika opsi ISO tidak tersedia melalui metode ini.
-
-### Apakah bisa langsung install setelah selesai download?
-
-Belum bisa. File ISO ini harus dimasukkan dulu ke media instalasi (seperti flashdisk menggunakan Rufus) sebelum dipakai untuk instal ulang.
-
-Jadi, kalau kamu hanya membutuhkan file ISO, halaman Microsoft dan metode browser ini bisa dicoba. Tetap utamakan sumber resmi, cek kecocokan edisi dan arsitektur, serta ingat bahwa Windows 10 Home/Pro sudah melewati masa dukungan regulernya.
-
-## Langkah Selanjutnya: Membuat Flashdisk Bootable
-
-Sudah berhasil mengunduh file ISO Windows 10? Berikutnya, kamu tinggal menyiapkan flashdisk untuk media instalasi. Yuk, ikuti panduan lengkapnya di sini:
-
-[Cara Membuat Bootable Windows 10 dengan Rufus, Lengkap untuk Pemula →](/blog/cara-membuat-bootable-windows-10-dengan-rufus/)
+```powershell
+Get-FileHash "C:\Lokasi\File\Win10.iso" -Algorithm SHA256
