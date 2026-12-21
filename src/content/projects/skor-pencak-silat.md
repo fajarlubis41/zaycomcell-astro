@@ -1,7 +1,7 @@
 ---
 title: "Aplikasi Skor Digital Pencak Silat"
-code: "01"
-order: 1
+code: "05"
+order: 5
 description: "Mengenal konsep aplikasi skor digital pencak silat dengan input juri dan tampilan skor pada komputer operator. Proyek Zaycomcell."
 summary: "Konsep sistem penilaian pertandingan yang menghubungkan input dari perangkat juri dengan tampilan skor pada komputer operator."
 tech:
