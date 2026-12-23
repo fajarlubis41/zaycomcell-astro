@@ -37,6 +37,7 @@ const isNavActive = (href: string) =>
   !href.includes("#") && normalizedPath.startsWith(href);
 
 const currentYear = new Date().getFullYear();
+const mapsShareUrl = "https://share.google/5QMEjWgOhr79CawYN";
 
 const navLinks = [
   { label: "Home", href: "/#home" },
@@ -60,14 +61,40 @@ const defaultSchema = {
       "@type": "ProfessionalService",
       "@id": "https://zaycomcell.com/#organization",
       name: "Zaycomcell",
+      alternateName: "Zay Com Cell",
       url: "https://zaycomcell.com/",
       logo: "https://zaycomcell.com/assets/logo-zaycomcell.png",
       description:
         "Jasa servis HP, laptop, optimasi software, dan pengembangan aplikasi berbasis web.",
       telephone: "+6289521500421",
+      email: "contact@zaycomcell.com",
+      address: {
+        "@type": "PostalAddress",
+        streetAddress: "Jl. Moh. Yakub Lubis No.55, Dusun 1, Tembung",
+        addressLocality: "Kec. Percut Sei Tuan, Kabupaten Deli Serdang",
+        addressRegion: "Sumatera Utara",
+        postalCode: "20371",
+        addressCountry: "ID",
+      },
+      openingHoursSpecification: [
+        {
+          "@type": "OpeningHoursSpecification",
+          dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+          opens: "17:30",
+          closes: "23:00",
+        },
+        {
+          "@type": "OpeningHoursSpecification",
+          dayOfWeek: ["Saturday", "Sunday"],
+          opens: "09:00",
+          closes: "23:30",
+        },
+      ],
+      hasMap: mapsShareUrl,
       sameAs: [
         "https://github.com/fajarlubis41",
         "https://www.tiktok.com/@zaycomcell",
+        mapsShareUrl,
       ],
     },
   ],

@@ -3,11 +3,18 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 
 const title = "Kontak Zaycomcell | Hubungi Fajar Lubis";
 const description =
-  "Hubungi Zaycomcell lewat WhatsApp atau email untuk konsultasi servis HP dan laptop, kerja sama, maupun pengembangan website dan aplikasi.";
+  "Hubungi Zaycomcell lewat WhatsApp, email, atau kunjungi langsung lokasi Zay Com Cell di Tembung untuk konsultasi servis HP, laptop, dan pengembangan web.";
 
 const waNumber = "6289521500421";
 const waDisplay = "+62 895-2150-0421";
 const emailAddress = "contact@zaycomcell.com";
+
+const mapsShareUrl = "https://share.google/5QMEjWgOhr79CawYN";
+const mapsEmbedUrl =
+  "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3981.932186737549!2d98.74436947497314!3d3.6030035963711695!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x303131d439397d6f%3A0xf04b0e841fe56f83!2sZay%20Com%20Cell!5e0!3m2!1sid!2sid!4v1798038828762!5m2!1sid!2sid";
+
+const addressDisplay =
+  "Jl. Moh. Yakub Lubis No.55 Dusun 1, Tembung, Kec. Percut Sei Tuan, Kabupaten Deli Serdang, Sumatera Utara 20371";
 
 const siteURL = Astro.site ?? new URL("https://zaycomcell.com");
 const pageURL = new URL("/contact/", siteURL).href;
@@ -34,12 +41,38 @@ const contactSchema = {
       "@type": "ProfessionalService",
       "@id": "https://zaycomcell.com/#organization",
       name: "Zaycomcell",
+      alternateName: "Zay Com Cell",
       url: new URL("/", siteURL).href,
+      logo: new URL("/assets/logo-zaycomcell.png", siteURL).href,
       telephone: `+${waNumber}`,
       email: emailAddress,
+      address: {
+        "@type": "PostalAddress",
+        streetAddress: "Jl. Moh. Yakub Lubis No.55, Dusun 1, Tembung",
+        addressLocality: "Kec. Percut Sei Tuan, Kabupaten Deli Serdang",
+        addressRegion: "Sumatera Utara",
+        postalCode: "20371",
+        addressCountry: "ID",
+      },
+      openingHoursSpecification: [
+        {
+          "@type": "OpeningHoursSpecification",
+          dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+          opens: "17:30",
+          closes: "23:00",
+        },
+        {
+          "@type": "OpeningHoursSpecification",
+          dayOfWeek: ["Saturday", "Sunday"],
+          opens: "09:00",
+          closes: "23:30",
+        },
+      ],
+      hasMap: mapsShareUrl,
       sameAs: [
         "https://github.com/fajarlubis41",
         "https://www.tiktok.com/@zaycomcell",
+        mapsShareUrl,
       ],
       contactPoint: {
         "@type": "ContactPoint",
@@ -109,9 +142,9 @@ const contactSchema = {
   </section>
 
   <!-- =========================================
-       PILIHAN KONTAK
+       PILIHAN KONTAK & LOKASI
        ========================================= -->
-  <section aria-label="Saluran kontak Zaycomcell" class="bg-zinc-50 px-5 py-16 lg:px-8 lg:py-20">
+  <section aria-label="Saluran kontak dan lokasi Zaycomcell" class="bg-zinc-50 px-5 py-16 lg:px-8 lg:py-20">
     <div class="mx-auto max-w-4xl">
       <div class="grid gap-6 md:grid-cols-2">
         <!-- WHATSAPP -->
@@ -195,9 +228,75 @@ const contactSchema = {
       </div>
 
       <!-- =========================================
+           LOKASI & GOOGLE MAPS
+           ========================================= -->
+      <article class="reveal mt-6 overflow-hidden rounded-2xl border border-zinc-200 bg-white">
+        <div class="flex flex-col gap-5 p-7 sm:p-8">
+          <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+            <div class="flex items-start gap-4">
+              <div class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-zinc-200 bg-zinc-50 text-cyan-700">
+                <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
+                  />
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
+                  />
+                </svg>
+              </div>
+              <div>
+                <p class="mb-1.5 font-mono text-xs font-semibold text-cyan-700">03 / LOKASI & JAM BUKA</p>
+                <h2 class="text-xl font-bold text-zinc-950">Zay Com Cell (Google Maps)</h2>
+                <p class="mt-2 max-w-xl text-sm leading-7 text-zinc-600">
+                  {addressDisplay}
+                </p>
+              </div>
+            </div>
+
+            <a
+              href={mapsShareUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-cyan-600 px-5 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-cyan-700"
+            >
+              Buka Rute <span aria-hidden="true">↗</span>
+            </a>
+          </div>
+
+          <div class="grid gap-3 border-t border-zinc-100 pt-5 text-sm sm:grid-cols-2">
+            <div class="flex items-center justify-between rounded-xl border border-zinc-200/80 bg-zinc-50 px-4 py-3">
+              <span class="font-medium text-zinc-700">Senin – Jumat</span>
+              <span class="font-mono text-xs font-semibold text-zinc-900">17.30 – 23.00 WIB</span>
+            </div>
+            <div class="flex items-center justify-between rounded-xl border border-zinc-200/80 bg-zinc-50 px-4 py-3">
+              <span class="font-medium text-zinc-700">Sabtu – Minggu</span>
+              <span class="font-mono text-xs font-semibold text-zinc-900">09.00 – 23.30 WIB</span>
+            </div>
+          </div>
+        </div>
+
+        {mapsEmbedUrl && (
+          <div class="border-t border-zinc-200 bg-zinc-100">
+            <iframe
+              title="Peta lokasi Zay Com Cell di Google Maps"
+              src={mapsEmbedUrl}
+              class="block h-80 w-full border-0 sm:h-96"
+              loading="lazy"
+              referrerpolicy="strict-origin-when-cross-origin"
+              allowfullscreen
+            ></iframe>
+          </div>
+        )}
+      </article>
+
+      <!-- =========================================
            LINK FORM BOOKING & ABOUT
            ========================================= -->
-      <div class="reveal mt-10 flex flex-col items-center justify-between gap-5 rounded-2xl border border-zinc-200 bg-white p-6 text-center sm:flex-row sm:p-7 sm:text-left">
+      <div class="reveal mt-6 flex flex-col items-center justify-between gap-5 rounded-2xl border border-zinc-200 bg-white p-6 text-center sm:flex-row sm:p-7 sm:text-left">
         <div>
           <p class="font-semibold text-zinc-950">Ingin mengisi detail kerusakan atau kebutuhan proyek?</p>
           <p class="mt-1 text-sm text-zinc-600">
