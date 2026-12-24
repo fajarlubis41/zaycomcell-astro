@@ -1,7 +1,7 @@
 ---
 title: "Web App Inventory Gudang + QC"
-code: "06"
-order: 6
+code: "07"
+order: 7
 description: "Konsep web app untuk pencatatan persediaan barang dan pemeriksaan kualitas dengan Google Apps Script dan Google Sheets."
 summary: "Rancangan aplikasi web untuk membantu pencatatan persediaan barang dan pemeriksaan kualitas secara lebih terstruktur."
 category: "Aplikasi web untuk inventaris dan kontrol kualitas."

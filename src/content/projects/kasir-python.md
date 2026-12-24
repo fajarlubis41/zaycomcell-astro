@@ -1,7 +1,7 @@
 ---
 title: "Aplikasi Kasir Python Berbasis CLI"
-code: "05"
-order: 5
+code: "06"
+order: 6
 description: "Mengenal proyek aplikasi kasir berbasis Python CLI dengan menu tambah produk, lihat produk, transaksi, dan laporan penjualan."
 summary: "Aplikasi kasir berbasis terminal yang dikembangkan menggunakan Python. Proyek ini berfokus pada pengelolaan produk dan alur transaksi melalui menu interaktif di command line."
 techLabel: "Bahasa Pemrograman"

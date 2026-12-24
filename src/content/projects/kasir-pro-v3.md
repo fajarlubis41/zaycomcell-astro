@@ -1,8 +1,8 @@
 ---
 title: "Kasir-Pro V3 — Aplikasi Kasir Desktop"
-code: "03"
+code: "04"
 eyebrow: "PRODUK SOFTWARE / KASIR DESKTOP"
-order: 3
+order: 4
 description: "Kasir-Pro V3 adalah aplikasi kasir desktop berbasis Python GUI dan SQLite. Tersedia source code dengan sistem pembelian putus dari Zaycomcell."
 summary: "Aplikasi kasir desktop berbasis Python GUI dengan database SQLite untuk membantu pengelolaan produk, transaksi penjualan, riwayat transaksi, dan laporan penjualan."
 tech:
