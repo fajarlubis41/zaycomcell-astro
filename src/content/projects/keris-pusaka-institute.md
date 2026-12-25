@@ -1,7 +1,7 @@
 ---
 title: "Website Pencak Silat Keris Pusaka Institute"
-code: "02"
-order: 2
+code: "03"
+order: 3
 description: "Portal resmi perguruan Pencak Silat Keris Pusaka Institute berbasis Astro dengan profil atlet, kalkulasi medali otomatis, galeri lightbox, dan artikel SEO."
 summary: "Website organisasi dan pusat informasi digital yang merangkum profil perguruan, rekap prestasi atlet terstruktur, album dokumentasi kegiatan, direktori unit latihan, serta artikel edukasi pencak silat yang ringan diakses di ponsel maupun desktop."
 category: "Website Profil & CMS"

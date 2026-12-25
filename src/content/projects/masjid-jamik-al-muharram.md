@@ -1,8 +1,8 @@
 ---
 title: "Website Resmi Masjid Jamik Al Muharram"
-code: "03"
+code: "04"
 eyebrow: "Website Profil, Utilitas Ibadah & Artikel"
-order: 3
+order: 4
 description: "Website resmi Masjid Jamik Al Muharram berbasis Astro dengan Content Collections untuk artikel kajian, jadwal shalat otomatis, tanggal Hijriah, dan transparansi kas dari Google Sheets."
 summary: "Portal informasi masjid modern dengan jam real-time Masehi/Hijriah, jadwal shalat otomatis metode Kemenag RI, kotak kas transparan berbasis Google Sheets, serta artikel kajian terkelola lewat Astro Content Collections."
 category: "Website Profil & Informasi"

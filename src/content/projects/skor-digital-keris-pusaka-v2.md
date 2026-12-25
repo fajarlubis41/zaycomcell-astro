@@ -1,7 +1,7 @@
 ---
 title: "Sistem Skor Digital Keris Pusaka V2"
-code: "01"
-order: 1
+code: "02"
+order: 2
 description: "Aplikasi penilaian pertandingan pencak silat berbasis web dengan dukungan Gelanggang A–J, kategori Tanding (Peraturan MUNAS IPSI 2025), TGR, bagan otomatis, dan overlay OBS."
 summary: "Pengembangan versi kedua sistem skor digital pencak silat dengan arsitektur multi-tenant berbasis Astro dan Cloudflare D1. Mencakup registrasi & undian atlet, bagan jadwal tanding, papan skor admin/wasit, layar proyektor GOR, panel juri J1–J5, serta tautan overlay OBS untuk siaran langsung."
 category: "Aplikasi Web & Turnamen"
